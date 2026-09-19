@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="search">Поиск</string>
+    <string name="playlist">Плейлисты</string>
+    <string name="favorite">Избранное</string>
+    <string name="settings">Настройки</string>
+</resources>
