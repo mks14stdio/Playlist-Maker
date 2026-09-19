@@ -1,5 +1,6 @@
 package ru.mks14.playlistmaker
 
+import android.content.Intent
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -46,17 +47,22 @@ class MainActivity : ComponentActivity() {
 
         setContent {
 
-            val buttonClicked: (String) -> Unit =  {
-                    buttonName ->
+            val buttonClicked: (String) -> Unit = { buttonName ->
                 Toast.makeText(this, "Нажата кнопка \"${buttonName}\"", Toast.LENGTH_SHORT).show()
             }
 
             PlaylistmakerandroidsovadenisTheme {
                 MainMenuScreen(
-                    { buttonClicked(getString(R.string.search))},
-                    {buttonClicked(getString(R.string.settings))},
-                    {buttonClicked(getString(R.string.playlist))},
-                    {buttonClicked(getString(R.string.favorite))})
+                    {
+                        val intent = Intent(this, SearchActivity::class.java)
+                        startActivity(intent)
+                    },
+                    {
+                        val intent = Intent(this, SearchActivity::class.java)
+                        startActivity(intent)
+                    },
+                    { buttonClicked(getString(R.string.playlist)) },
+                    { buttonClicked(getString(R.string.favorite)) })
             }
         }
     }
@@ -65,7 +71,7 @@ class MainActivity : ComponentActivity() {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainMenuScreen(
-    onSearch:   () -> Unit,
+    onSearch: () -> Unit,
     onSettings: () -> Unit,
     onPlaylist: () -> Unit,
     onFavorite: () -> Unit,
