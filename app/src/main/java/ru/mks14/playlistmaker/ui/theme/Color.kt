@@ -1,5 +1,6 @@
 package ru.mks14.playlistmaker.ui.theme
 
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.ui.graphics.Color
 
 
@@ -13,3 +14,4 @@ val onBackgroundColorDark = Color(0xFFFFFFFF)
 
 val BackgroundColor = Color(0xFFFFFFFF)
 val onBackgroundColor = Color(0xFF1A1B22)
+
