@@ -5,6 +5,7 @@ import androidx.compose.ui.graphics.Color
 
 
 val Gray = Color(0xFFAEAFB4)
+val LightGray = Color(0xFFE6E8EB)
 
 val PrimaryColor = Color(0xFF3772E7)
 val onPrimaryColor = Color(0xFFFFFFFF)
