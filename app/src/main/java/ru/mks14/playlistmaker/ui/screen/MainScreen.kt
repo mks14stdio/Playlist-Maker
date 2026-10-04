@@ -1,5 +1,6 @@
 package ru.mks14.playlistmaker.ui.screen
 
+import android.app.Activity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -20,16 +21,19 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.core.view.WindowCompat
 import ru.mks14.playlistmaker.R
 import ru.mks14.playlistmaker.ui.theme.PlaylistTheme
 import ru.mks14.playlistmaker.ui.theme.PrimaryColor
@@ -107,7 +111,7 @@ fun MainTopBar() {
 @Preview(showBackground = true)
 @Composable
 fun MenuItemPreview() {
-    PlaylistTheme {
+    PlaylistTheme(false) {
         MenuItem(
             icon = painterResource(R.drawable.ic_big_search),
             label = stringResource(R.string.search),

@@ -1,5 +1,6 @@
 package ru.mks14.playlistmaker.ui.screen
 
+import android.app.Activity
 import android.content.Intent
 import android.graphics.drawable.Icon
 import androidx.compose.foundation.clickable
@@ -19,6 +20,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -29,12 +31,15 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.input.pointer.motionEventSpy
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.core.view.WindowCompat
 import ru.mks14.playlistmaker.R
 import ru.mks14.playlistmaker.ui.components.PlaylistSwitch
+import ru.mks14.playlistmaker.ui.theme.AppTheme
 import ru.mks14.playlistmaker.ui.theme.PlaylistTheme
 
 @Composable
@@ -43,6 +48,7 @@ fun SettingsScreen(onBack: () -> Unit = {},
                    onSupport: () -> Unit = {},
                    onMoveToUserAgree: () -> Unit = {}) {
 
+    val appSettings = AppTheme.appSettings
 
     Scaffold(
         topBar = {
@@ -50,8 +56,10 @@ fun SettingsScreen(onBack: () -> Unit = {},
         }
     ) { innerPadding ->
         Column(Modifier.padding(top = innerPadding.calculateTopPadding())) {
-            MenuItem({}, {
-                PlaylistSwitch(false)
+            MenuItem({
+                appSettings.switchDarkMode()
+            }, {
+                PlaylistSwitch(appSettings.isDark)
             }, stringResource(R.string.dark_mode))
             MenuItemWithIcon(onShare,
                 stringResource(R.string.share_this_app),
@@ -102,7 +110,7 @@ fun SettingsTopBar(onBack: () -> Unit) {
 @Preview(showSystemUi = true)
 @Composable
 fun SettingsScreenPreview() {
-    PlaylistTheme {
+    PlaylistTheme(false) {
         SettingsScreen()
     }
 }

@@ -1,5 +1,6 @@
 package ru.mks14.playlistmaker.ui.screen
 
+import android.app.Activity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -37,14 +38,16 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalView
+import androidx.core.view.WindowCompat
 import ru.mks14.playlistmaker.ui.theme.AppTheme
 import ru.mks14.playlistmaker.ui.theme.PlaylistTheme
 
 @Composable
 fun SearchScreen(onBack: () -> Unit) {
-
     var textFieldValue by remember {
         mutableStateOf("")
     }
@@ -69,8 +72,8 @@ fun SearchScreen(onBack: () -> Unit) {
 @Preview(showSystemUi = true)
 @Composable
 fun SearchScreenPreview() {
-    PlaylistTheme {
-        SearchScreen({{}})
+    PlaylistTheme(false) {
+        SearchScreen({ {} })
     }
 }
 
@@ -123,7 +126,8 @@ private fun SearchTextField(
                     }
                     if (!query.isEmpty()) {
                         Box(
-                            Modifier.size(width = 40.dp, height = 36.dp)
+                            Modifier
+                                .size(width = 40.dp, height = 36.dp)
                                 .clip(CircleShape)
                                 .clickable(
                                     interactionSource = null,
@@ -154,25 +158,24 @@ private fun SearchTextField(
 private fun SearchScreenTopBar(onBack: () -> Unit) {
     TopAppBar(
         title = {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(
-                    Modifier
-                        .size(48.dp)
-                        .clip(CircleShape)
-                        .clickable(onClick = onBack),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        painterResource(R.drawable.ic_chevron_left),
-                        modifier = Modifier
-                            .size(16.dp),
-                        contentDescription = null
-                    )
-                }
-                Spacer(Modifier.width(12.dp))
-                Text(
-                    stringResource(R.string.search),
-                    style = MaterialTheme.typography.titleLarge
+            Text(
+                stringResource(R.string.search),
+                style = MaterialTheme.typography.titleLarge
+            )
+        },
+        navigationIcon = {
+            Box(
+                Modifier
+                    .size(48.dp)
+                    .clip(CircleShape)
+                    .clickable(onClick = onBack),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    painterResource(R.drawable.ic_chevron_left),
+                    modifier = Modifier
+                        .size(16.dp),
+                    contentDescription = null
                 )
             }
         }
