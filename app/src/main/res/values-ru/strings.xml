@@ -4,4 +4,9 @@
     <string name="playlist">Плейлисты</string>
     <string name="favorite">Избранное</string>
     <string name="settings">Настройки</string>
+
+    <string name="dark_mode">Темная тема</string>
+    <string name="share_this_app">Поделиться приложением</string>
+    <string name="app_support">Написать в поддержку</string>
+    <string name="user_agreement">Пользовательское соглашение</string>
 </resources>

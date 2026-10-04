@@ -2,12 +2,15 @@ package ru.mks14.playlistmaker.ui.theme
 
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 
@@ -37,10 +40,46 @@ private val LightColorScheme = lightColorScheme(
     onSurfaceVariant = onBackgroundColor,
 )
 
+data class AppColorScheme(
+    val searchBackground: Color,
+    val onSearch: Color
+)
+
+private val appLightColors = AppColorScheme(
+    searchBackground = LightGray,
+    onSearch = Gray
+)
+
+private val appDarkColors = AppColorScheme(
+    searchBackground = Color.White,
+    onSearch = onBackgroundColor
+)
+
+data class ApplicationSettings(
+    val isDark: Boolean = false,
+    val switchDarkMode: () -> Unit
+)
+
+object AppTheme {
+    val colorScheme
+        @Composable get() = LocalAppColorScheme.current
+
+    val appSettings
+        @Composable get() = LocalAppSettings.current
+}
+
+
+val LocalAppSettings = staticCompositionLocalOf<ApplicationSettings> {
+    ApplicationSettings(false, {})
+}
+
+val LocalAppColorScheme = staticCompositionLocalOf<AppColorScheme> {
+    appLightColors
+}
 
 @Composable
-fun PlaylistmakerandroidsovadenisTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
+fun PlaylistTheme(
+    darkTheme: Boolean,
     // Dynamic color is available on Android 12+
     dynamicColor: Boolean = false,
     content: @Composable () -> Unit
@@ -55,9 +94,17 @@ fun PlaylistmakerandroidsovadenisTheme(
         else -> LightColorScheme
     }
 
-    MaterialTheme(
-        colorScheme = colorScheme,
-        typography = Typography,
-        content = content
-    )
+    val appColorScheme: AppColorScheme = when {
+        darkTheme -> appDarkColors
+        else -> appLightColors
+    }
+
+
+    CompositionLocalProvider(LocalAppColorScheme provides appColorScheme) {
+        MaterialTheme(
+            colorScheme = colorScheme,
+            typography = Typography,
+            content = content
+        )
+    }
 }

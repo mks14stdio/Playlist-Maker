@@ -1,5 +1,6 @@
 package ru.mks14.playlistmaker
 
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.os.Bundle
 import android.widget.Toast
@@ -7,167 +8,143 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.painter.Painter
-import androidx.compose.ui.res.painterResource
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
-import ru.mks14.playlistmaker.ui.theme.PlaylistmakerandroidsovadenisTheme
-import ru.mks14.playlistmaker.ui.theme.PrimaryColor
+import androidx.core.content.ContextCompat.getString
+import androidx.core.net.toUri
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import kotlinx.serialization.Serializable
+import ru.mks14.playlistmaker.ui.screen.MainMenuScreen
+import ru.mks14.playlistmaker.ui.screen.SearchScreen
+import ru.mks14.playlistmaker.ui.screen.SettingsScreen
+import ru.mks14.playlistmaker.ui.theme.ApplicationSettings
+import ru.mks14.playlistmaker.ui.theme.LocalAppSettings
+import ru.mks14.playlistmaker.ui.theme.PlaylistTheme
 
-@OptIn(ExperimentalMaterial3Api::class)
+@Serializable
+enum class Screen {
+    Main,
+    Search,
+    Settings
+}
+
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
+            statusBarStyle = SystemBarStyle.auto(
+                android.graphics.Color.TRANSPARENT,
+                android.graphics.Color.TRANSPARENT
+            )
         )
 
         setContent {
 
-            val buttonClicked: (String) -> Unit = { buttonName ->
-                Toast.makeText(this, "Нажата кнопка \"${buttonName}\"", Toast.LENGTH_SHORT).show()
+            var isDark by rememberSaveable {
+                mutableStateOf(false)
             }
 
-            PlaylistmakerandroidsovadenisTheme {
-                MainMenuScreen(
-                    {
-                        val intent = Intent(this, SearchActivity::class.java)
-                        startActivity(intent)
-                    },
-                    {
-                        val intent = Intent(this, SearchActivity::class.java)
-                        startActivity(intent)
-                    },
-                    { buttonClicked(getString(R.string.playlist)) },
-                    { buttonClicked(getString(R.string.favorite)) })
-            }
-        }
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun MainMenuScreen(
-    onSearch: () -> Unit,
-    onSettings: () -> Unit,
-    onPlaylist: () -> Unit,
-    onFavorite: () -> Unit,
-) {
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = {
-                    Text(
-                        stringResource(R.string.app_name),
-                        style = MaterialTheme.typography.titleLarge
-                    )
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = PrimaryColor,
-                    titleContentColor = Color.White
-                )
+            val appSettings = ApplicationSettings(
+                isDark,
+                {
+                    isDark = !isDark
+                }
             )
-        },
-        containerColor = Color(0xFF3772E7)
-    ) { padding ->
-        Surface(
-            modifier = Modifier
-                .padding(top = padding.calculateTopPadding())
-                .padding(top = 14.dp)
-                .fillMaxSize()
-                .clip(RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp))
-                .background(MaterialTheme.colorScheme.background)
-        ) {
-            Column(
-                modifier = Modifier
-                    .padding(top = 8.dp)
-                    .padding(horizontal = 8.dp)
+            val navController = rememberNavController()
+
+            CompositionLocalProvider(
+                LocalAppSettings provides appSettings
             ) {
-                MenuItem(
-                    painterResource(R.drawable.ic_search),
-                    stringResource(R.string.search),
-                    onClick = onSearch
-                )
-                MenuItem(
-                    painterResource(R.drawable.ic_library),
-                    stringResource(R.string.playlist),
-                    onClick = onPlaylist
-                )
-                MenuItem(
-                    painterResource(R.drawable.ic_favorite),
-                    stringResource(R.string.favorite),
-                    onClick = onFavorite
-                )
-                MenuItem(
-                    painterResource(R.drawable.ic_settings),
-                    stringResource(R.string.settings),
-                    onClick = onSettings
-                )
+                PlaylistTheme(isDark) {
+                    PlaylistHost(navController)
+                }
             }
         }
     }
 }
 
-@Preview(showBackground = true)
 @Composable
-fun MenuItemPreview() {
-    MenuItem(
-        icon = painterResource(R.drawable.ic_search),
-        label = stringResource(R.string.search),
-    ) {}
-}
+fun PlaylistHost(navController: NavHostController) {
 
-@Composable
-fun MenuItem(
-    icon: Painter,
-    label: String,
-    onClick: () -> Unit
-) {
-    Row(
-        horizontalArrangement = Arrangement.SpaceBetween,
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 20.dp)
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onBackground)
-            Text(
-                label,
-                color = MaterialTheme.colorScheme.onBackground,
-                style = MaterialTheme.typography.titleLarge
+    val context = LocalContext.current
+
+    NavHost(navController, startDestination = Screen.Main.name,
+        enterTransition = { EnterTransition.None },
+        exitTransition = { ExitTransition.None },
+        popEnterTransition = { EnterTransition.None },
+        popExitTransition = { ExitTransition.None }) {
+        composable(Screen.Main.name) {
+            MainMenuScreen(
+                {
+                    navController.navigate(Screen.Search.name)
+                },
+                {
+                    navController.navigate(Screen.Settings.name)
+                },
+                {
+                    Toast.makeText(
+                        context,
+                        getString(context, R.string.playlist),
+                        Toast.LENGTH_SHORT
+                    ).show()
+                },
+                {
+                    Toast.makeText(
+                        context,
+                        getString(context, R.string.favorite),
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
             )
         }
-        Icon(
-            painterResource(R.drawable.ic_chevron_right),
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.secondary
-        )
+
+        composable(Screen.Search.name) {
+            SearchScreen({
+                navController.popBackStack()
+            })
+        }
+
+        composable(Screen.Settings.name) {
+            SettingsScreen({
+                navController.popBackStack()
+            }, {
+                val intent = Intent(Intent.ACTION_SEND).apply {
+                    type = "text/plain"
+                    putExtra(Intent.EXTRA_TEXT, "Hello World")
+                }
+                context.startActivity(Intent.createChooser(intent, "Поделится"))
+            }, {
+                val intent = Intent(Intent.ACTION_SENDTO).apply {
+                    data = "mailto:".toUri()
+
+                    val emailAddress = getString(context, R.string.my_email)
+                    putExtra(Intent.EXTRA_EMAIL, arrayOf(emailAddress))
+
+                    putExtra(Intent.EXTRA_SUBJECT, getString(context, R.string.email_subject))
+                    putExtra(Intent.EXTRA_TEXT, getString(context, R.string.email_text))
+                }
+                try {
+                    context.startActivity(intent)
+                } catch (e: ActivityNotFoundException) {}
+            }, {
+                val intent = Intent(Intent.ACTION_VIEW,  getString(context, R.string.user_url).toUri())
+                try {
+                    context.startActivity(intent)
+                } catch (e: ActivityNotFoundException) {
+
+                }
+            })
+        }
     }
 }
