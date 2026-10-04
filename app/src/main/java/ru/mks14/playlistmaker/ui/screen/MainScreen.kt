@@ -3,10 +3,12 @@ package ru.mks14.playlistmaker.ui.screen
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -25,9 +27,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import ru.mks14.playlistmaker.R
+import ru.mks14.playlistmaker.ui.theme.PlaylistTheme
 import ru.mks14.playlistmaker.ui.theme.PrimaryColor
 
 
@@ -55,7 +59,7 @@ fun MainMenuScreen(
             Column(
                 modifier = Modifier
                     .padding(top = 8.dp)
-                    .padding(horizontal = 8.dp)
+                    .padding(horizontal = 8.dp),
             ) {
                 MenuItem(
                     painterResource(R.drawable.ic_big_search),
@@ -103,10 +107,12 @@ fun MainTopBar() {
 @Preview(showBackground = true)
 @Composable
 fun MenuItemPreview() {
-    MenuItem(
-        icon = painterResource(R.drawable.ic_big_search),
-        label = stringResource(R.string.search),
-    ) {}
+    PlaylistTheme {
+        MenuItem(
+            icon = painterResource(R.drawable.ic_big_search),
+            label = stringResource(R.string.search),
+        ) {}
+    }
 }
 
 @Composable
@@ -119,8 +125,9 @@ fun MenuItem(
         horizontalArrangement = Arrangement.SpaceBetween,
         modifier = Modifier
             .fillMaxWidth()
+            .heightIn(min = 66.dp)
             .clickable(onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 20.dp)
+            .padding(horizontal = 12.dp, vertical = 18.dp)
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -130,7 +137,8 @@ fun MenuItem(
             Text(
                 label,
                 color = MaterialTheme.colorScheme.onBackground,
-                style = MaterialTheme.typography.titleLarge
+                style = MaterialTheme.typography.titleLarge,
+                textAlign = TextAlign.Center
             )
         }
         Icon(
