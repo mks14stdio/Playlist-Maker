@@ -11,8 +11,10 @@ kotlin = "2.2.10"
 composeBom = "2026.02.01"
 material3 = "1.4.0"
 navigationCompose = "2.10.2"
+koinAndroid = "4.2.2"
 
 [libraries]
+koin-android = { module = "io.insert-koin:koin-android", version.ref = "koinAndroid" }
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
 androidx-navigation-compose = { module = "androidx.navigation:navigation-compose", version.ref = "navigationCompose" }
 androidx-navigation-testing = { module = "androidx.navigation:navigation-testing", version.ref = "navigationCompose" }
