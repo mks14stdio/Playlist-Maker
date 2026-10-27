@@ -9,7 +9,6 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.activity.viewModels
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.runtime.Composable
@@ -29,9 +28,9 @@ import kotlinx.serialization.Serializable
 import org.koin.androidx.viewmodel.ext.android.viewModel
 import ru.mks14.playlistmaker.R
 import ru.mks14.playlistmaker.presentation.SearchViewModel
-import ru.mks14.playlistmaker.ui.screen.MainMenuScreen
-import ru.mks14.playlistmaker.ui.screen.SearchScreen
-import ru.mks14.playlistmaker.ui.screen.SettingsScreen
+import ru.mks14.playlistmaker.presentation.MainMenuScreen
+import ru.mks14.playlistmaker.presentation.SearchScreen
+import ru.mks14.playlistmaker.presentation.SettingsScreen
 import ru.mks14.playlistmaker.ui.theme.ApplicationSettings
 import ru.mks14.playlistmaker.ui.theme.LocalAppSettings
 import ru.mks14.playlistmaker.ui.theme.PlaylistTheme

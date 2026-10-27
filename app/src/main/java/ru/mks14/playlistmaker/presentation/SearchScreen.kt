@@ -1,6 +1,5 @@
-package ru.mks14.playlistmaker.ui.screen
+package ru.mks14.playlistmaker.presentation
 
-import android.app.Activity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -25,7 +24,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import ru.mks14.playlistmaker.R
 import androidx.compose.foundation.clickable
@@ -42,21 +40,15 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.TopAppBar
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.sp
-import androidx.core.view.WindowCompat
 import ru.mks14.playlistmaker.domain.model.Track
-import ru.mks14.playlistmaker.presentation.SearchState
-import ru.mks14.playlistmaker.presentation.SearchViewModel
 import ru.mks14.playlistmaker.ui.theme.AppTheme
-import ru.mks14.playlistmaker.ui.theme.PlaylistTheme
 
 @Composable
 fun SearchScreen(searchViewModel: SearchViewModel,
