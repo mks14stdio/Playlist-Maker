@@ -1,4 +1,4 @@
-package ru.mks14.playlistmaker.presentation
+package ru.mks14.playlistmaker.presentation.main
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable

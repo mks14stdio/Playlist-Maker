@@ -9,17 +9,15 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat.getString
 import androidx.core.net.toUri
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -27,12 +25,11 @@ import androidx.navigation.compose.rememberNavController
 import kotlinx.serialization.Serializable
 import org.koin.androidx.viewmodel.ext.android.viewModel
 import ru.mks14.playlistmaker.R
-import ru.mks14.playlistmaker.presentation.SearchViewModel
-import ru.mks14.playlistmaker.presentation.MainMenuScreen
-import ru.mks14.playlistmaker.presentation.SearchScreen
-import ru.mks14.playlistmaker.presentation.SettingsScreen
-import ru.mks14.playlistmaker.ui.theme.ApplicationSettings
-import ru.mks14.playlistmaker.ui.theme.LocalAppSettings
+import ru.mks14.playlistmaker.presentation.search.SearchViewModel
+import ru.mks14.playlistmaker.presentation.main.MainMenuScreen
+import ru.mks14.playlistmaker.presentation.search.SearchScreen
+import ru.mks14.playlistmaker.presentation.settings.SettingsScreen
+import ru.mks14.playlistmaker.presentation.settings.AppSettingsViewModel
 import ru.mks14.playlistmaker.ui.theme.PlaylistTheme
 
 @Serializable
@@ -45,6 +42,7 @@ enum class Screen {
 class MainActivity : ComponentActivity() {
 
     private val searchViewModel: SearchViewModel by viewModel()
+    private val appSettingsViewModel: AppSettingsViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -55,26 +53,13 @@ class MainActivity : ComponentActivity() {
             )
         )
 
+
         setContent {
+            val isDarkState by appSettingsViewModel.isDarkMode.collectAsStateWithLifecycle()
 
-            var isDark by rememberSaveable {
-                mutableStateOf(false)
-            }
-
-            val appSettings = ApplicationSettings(
-                isDark,
-                {
-                    isDark = !isDark
-                }
-            )
             val navController = rememberNavController()
-
-            CompositionLocalProvider(
-                LocalAppSettings provides appSettings
-            ) {
-                PlaylistTheme(isDark) {
-                    PlaylistHost(navController, searchViewModel)
-                }
+            PlaylistTheme(isDarkState) {
+                PlaylistHost(navController, searchViewModel, appSettingsViewModel)
             }
         }
     }
@@ -83,7 +68,8 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun PlaylistHost(
     navController: NavHostController,
-    searchViewModel: SearchViewModel
+    searchViewModel: SearchViewModel,
+    appSettingsViewModel: AppSettingsViewModel
 ) {
 
     val context = LocalContext.current
@@ -126,7 +112,7 @@ fun PlaylistHost(
         }
 
         composable(Screen.Settings.name) {
-            SettingsScreen({
+            SettingsScreen(appSettingsViewModel, {
                 navController.popBackStack()
             }, {
                 val intent = Intent(Intent.ACTION_SEND).apply {
