@@ -1,16 +1,11 @@
-package ru.mks14.playlistmaker.presentation
+package ru.mks14.playlistmaker.presentation.search
 
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
-import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
 import androidx.lifecycle.viewModelScope
-import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.lifecycle.viewmodel.initializer
-import androidx.lifecycle.viewmodel.viewModelFactory
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import ru.mks14.playlistmaker.PlayListApplication
 import ru.mks14.playlistmaker.domain.api.TrackRepository
 import ru.mks14.playlistmaker.domain.model.Track
 
@@ -29,7 +24,7 @@ class SearchViewModel(
     val searchScreenState = _searchScreenState.asStateFlow()
 
     fun searchTracks(query: String) {
-        viewModelScope.launch {
+        viewModelScope.launch(Dispatchers.IO) {
             _searchScreenState.emit(SearchState.Searching)
             try {
                 val foundedTracks = trackRepository.searchTracks(query)

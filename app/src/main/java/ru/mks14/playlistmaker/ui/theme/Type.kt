@@ -8,6 +8,14 @@ import androidx.compose.ui.unit.sp
 
 // Set of Material typography styles to start with
 val Typography = Typography(
+    bodySmall = TextStyle(
+        fontFamily = YSTextFont,
+        fontStyle = FontStyle.Normal,
+        fontWeight = FontWeight.W400,
+        fontSize = 11.sp,
+        lineHeight = 20.sp,
+        letterSpacing = 0.sp
+    ),
     bodyLarge = TextStyle(
         fontFamily = YSTextFont,
         fontStyle = FontStyle.Normal,

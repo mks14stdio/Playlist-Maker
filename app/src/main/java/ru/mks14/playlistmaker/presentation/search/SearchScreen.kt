@@ -1,6 +1,6 @@
-package ru.mks14.playlistmaker.ui.screen
+package ru.mks14.playlistmaker.presentation.search
 
-import android.app.Activity
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,7 +17,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -25,82 +24,98 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import ru.mks14.playlistmaker.R
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.TopAppBar
-import androidx.compose.runtime.SideEffect
-import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewParameter
+import androidx.compose.ui.tooling.preview.PreviewParameterProvider
 import androidx.compose.ui.unit.sp
-import androidx.core.view.WindowCompat
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ru.mks14.playlistmaker.domain.model.Track
-import ru.mks14.playlistmaker.presentation.SearchState
-import ru.mks14.playlistmaker.presentation.SearchViewModel
 import ru.mks14.playlistmaker.ui.theme.AppTheme
 import ru.mks14.playlistmaker.ui.theme.PlaylistTheme
 
 @Composable
-fun SearchScreen(searchViewModel: SearchViewModel,
-                 onDetailScreen: (Track) -> Unit,
-                 onBack: () -> Unit) {
-    var textFieldValue by remember {
+fun SearchScreen(
+    searchViewModel: SearchViewModel, onDetailScreen: (Track) -> Unit, onBack: () -> Unit
+) {
+    var query by rememberSaveable {
         mutableStateOf("")
     }
 
-    val screenState by searchViewModel.searchScreenState.collectAsState()
+    val screenState by searchViewModel.searchScreenState.collectAsStateWithLifecycle()
+    SearchContent(query, screenState, { text -> query = text }, {
+        searchViewModel.clearSearch()
+        query = ""
+    }, onSearch = {
+        searchViewModel.searchTracks(query)
+    }, onDetailScreen, onBack)
+}
 
+@Composable
+private fun SearchContent(
+    query: String,
+    state: SearchState,
+    onQueryValueChange: (String) -> Unit,
+    onClear: () -> Unit,
+    onSearch: () -> Unit,
+    onDetailScreen: (Track) -> Unit,
+    onBack: () -> Unit
+) {
     Scaffold(
         topBar = {
             SearchScreenTopBar(onBack)
-        }
-    ) { iPadding ->
+        }) { iPadding ->
         Surface(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(iPadding)
-                .padding(horizontal = 16.dp)
         ) {
-            Column {
-                SearchTextField(textFieldValue, { text -> textFieldValue = text}, {
-                    textFieldValue = ""
-                    searchViewModel.clearSearch()
-                }) {
-                    searchViewModel.searchTracks(textFieldValue)
-                }
+            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                SearchTextField(
+                    query = query, modifier = Modifier.padding(horizontal = 16.dp),
+                    onValueChange = onQueryValueChange, onClear = onClear, onSearch = onSearch
+                )
                 SearchResults(
-                    screenState = screenState,
-                    modifier = Modifier.padding(top = 16.dp),
+                    screenState = state,
                     onTrackClick = onDetailScreen
                 )
             }
         }
 
     }
-
 }
 
 
 @Composable
 private fun SearchTextField(
+    modifier: Modifier = Modifier,
     query: String = "",
     onValueChange: (String) -> Unit,
     onClear: () -> Unit,
@@ -109,7 +124,7 @@ private fun SearchTextField(
     val focusManager = LocalFocusManager.current
 
     Column(
-        modifier = Modifier
+        modifier = modifier
             .heightIn(min = 36.dp)
             .clip(RoundedCornerShape(8.dp))
             .background(AppTheme.colorScheme.searchBackground),
@@ -125,29 +140,29 @@ private fun SearchTextField(
             keyboardOptions = KeyboardOptions(
                 imeAction = ImeAction.Search
             ),
+            keyboardActions = KeyboardActions(
+                onSearch = {
+                    onSearch()
+                }),
             decorationBox = { innerTextField ->
                 Row(
-                    Modifier.padding(start = 13.dp),
-                    verticalAlignment = Alignment.CenterVertically
+                    Modifier.padding(start = 13.dp), verticalAlignment = Alignment.CenterVertically
                 ) {
                     Icon(
-                        modifier = Modifier.size(14.dp)
+                        modifier = Modifier
+                            .size(14.dp)
                             .clickable(
-                                indication = null,
-                                interactionSource = null,
-                                onClick = {
+                                indication = null, interactionSource = null, onClick = {
                                     onSearch()
                                     focusManager.clearFocus()
-                                }
-                            ),
+                                }),
                         painter = painterResource(R.drawable.ic_search),
                         tint = AppTheme.colorScheme.onSearch,
                         contentDescription = null
                     )
                     Spacer(Modifier.width(8.dp))
                     Box(
-                        modifier = Modifier.weight(1.0f),
-                        contentAlignment = Alignment.CenterStart
+                        modifier = Modifier.weight(1.0f), contentAlignment = Alignment.CenterStart
                     ) {
                         if (query.isEmpty()) {
                             Text(
@@ -158,23 +173,17 @@ private fun SearchTextField(
                         }
                         innerTextField()
                     }
-                    if (!query.isEmpty()) {
+                    if (query.isNotEmpty()) {
                         Box(
                             Modifier
                                 .size(width = 40.dp, height = 36.dp)
                                 .clip(CircleShape)
                                 .clickable(
-                                    interactionSource = null,
-                                    indication = null,
-                                    onClick = {
-                                        onValueChange("")
-                                    }
-                                ),
-                            contentAlignment = Alignment.Center
+                                    interactionSource = null, indication = null, onClick = onClear
+                                ), contentAlignment = Alignment.Center
                         ) {
                             Icon(
-                                modifier = Modifier
-                                    .size(12.dp, 12.dp),
+                                modifier = Modifier.size(12.dp, 12.dp),
                                 painter = painterResource(R.drawable.ic_clear),
                                 tint = AppTheme.colorScheme.onSearch,
                                 contentDescription = null
@@ -190,38 +199,31 @@ private fun SearchTextField(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun SearchScreenTopBar(onBack: () -> Unit) {
-    TopAppBar(
-        title = {
-            Text(
-                stringResource(R.string.search),
-                style = MaterialTheme.typography.titleLarge
+    TopAppBar(title = {
+        Text(
+            stringResource(R.string.search), style = MaterialTheme.typography.titleLarge
+        )
+    }, navigationIcon = {
+        Box(
+            Modifier
+                .size(48.dp)
+                .clip(CircleShape)
+                .clickable(onClick = onBack),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                painterResource(R.drawable.ic_chevron_left),
+                modifier = Modifier.size(16.dp),
+                contentDescription = null
             )
-        },
-        navigationIcon = {
-            Box(
-                Modifier
-                    .size(48.dp)
-                    .clip(CircleShape)
-                    .clickable(onClick = onBack),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    painterResource(R.drawable.ic_chevron_left),
-                    modifier = Modifier
-                        .size(16.dp),
-                    contentDescription = null
-                )
-            }
         }
-    )
+    })
 }
 
 
 @Composable
 private fun SearchResults(
-    screenState: SearchState,
-    modifier: Modifier,
-    onTrackClick: (Track) -> Unit
+    screenState: SearchState, modifier: Modifier = Modifier, onTrackClick: (Track) -> Unit
 ) {
     when (screenState) {
         is SearchState.Initial -> {
@@ -230,8 +232,7 @@ private fun SearchResults(
 
         is SearchState.Searching -> {
             Box(
-                modifier = modifier.fillMaxSize(),
-                contentAlignment = Alignment.Center
+                modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center
             ) {
                 CircularProgressIndicator()
             }
@@ -242,12 +243,10 @@ private fun SearchResults(
             if (tracks.isEmpty()) {
                 InformerState(stringResource(R.string.no_tracks_found))
             } else {
-                LazyColumn(modifier = modifier, verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                    items(tracks.size) { index ->
+                LazyColumn {
+                    items(tracks, key = { it.id }) { track ->
                         TrackListItem(
-                            track = tracks[index],
-                            onClick = { onTrackClick(tracks[index]) }
-                        )
+                            track = track, onTrackClick = { onTrackClick(track) })
                     }
                 }
             }
@@ -265,9 +264,7 @@ private fun SearchResults(
 
 @Composable
 private fun InformerState(
-    titleText: String,
-    subtitleText: String? = null,
-    modifier: Modifier = Modifier
+    titleText: String, modifier: Modifier = Modifier, subtitleText: String? = null,
 ) {
     Column(
         modifier = modifier
@@ -277,19 +274,13 @@ private fun InformerState(
         verticalArrangement = Arrangement.Center
     ) {
         Text(
-            text = titleText,
-            fontSize = 18.sp,
-            color = Color.Black,
-            textAlign = TextAlign.Center
+            text = titleText, fontSize = 18.sp, color = Color.Black, textAlign = TextAlign.Center
         )
 
         subtitleText?.let {
             Spacer(modifier = Modifier.height(8.dp))
             Text(
-                text = it,
-                fontSize = 14.sp,
-                color = Color.Gray,
-                textAlign = TextAlign.Center
+                text = it, fontSize = 14.sp, color = Color.Gray, textAlign = TextAlign.Center
             )
         }
     }
@@ -297,69 +288,76 @@ private fun InformerState(
 
 
 @Composable
-private fun TrackListItem(
-    track: Track,
-    onClick: () -> Unit
-) {
+fun TrackListItem(track: Track, onTrackClick: (Track) -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick),
+            .clickable(onClick = {
+                onTrackClick(track)
+            })
+            .padding(horizontal = 14.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.Start
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        // Иконка трека (заглушка)
-        Icon(
-            painter = painterResource(id = android.R.drawable.ic_menu_gallery),
-            contentDescription = "Track icon",
-            modifier = Modifier.size(100.dp),
-            tint = Color.LightGray
+        Image(
+            painter = painterResource(id = R.drawable.ic_music),
+            contentDescription = "Трек ${track.trackName}",
+            modifier = Modifier.size(45.dp).clip(RoundedCornerShape( 2.dp))
         )
-        Spacer(modifier = Modifier.width(8.dp))
         Column(
-            modifier = Modifier
-                .weight(1f),
+            modifier = Modifier.weight(1f),
             horizontalAlignment = Alignment.Start
         ) {
             Text(
-                track.trackName,
-                fontSize = 16.sp,
+                text = track.trackName,
                 maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+                overflow = TextOverflow.Ellipsis,
+                style = MaterialTheme.typography.bodyLarge
             )
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row {
                 Text(
                     text = track.artistName,
-                    fontSize = 11.sp,
-                    color = Color.Gray,
+                    color = MaterialTheme.colorScheme.secondary,
+                    style = MaterialTheme.typography.bodySmall,
                     maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                    overflow = TextOverflow.Ellipsis
                 )
+                Text("●", style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.size(13.dp),
+                    textAlign = TextAlign.Center,
+                    color = MaterialTheme.colorScheme.secondary)
                 Text(
-                    text = "•",
-                    fontSize = 16.sp,
-                    color = Color.Gray,
-                    modifier = Modifier.padding(horizontal = 4.dp)
+                    text = track.trackTime, color = MaterialTheme.colorScheme.secondary,
+                    style = MaterialTheme.typography.bodySmall,
                 )
-                Text(
-                    track.trackTime,
-                    fontSize = 11.sp,
-                    color = Color.Gray,
-                    maxLines = 1,
-                )
+
             }
+
         }
-        Spacer(
-            modifier = Modifier
-                .padding(4.dp)
-        )
-        Icon(
-            modifier = Modifier
-                .size(24.dp)
-                .padding(4.dp),
-            painter = painterResource(R.drawable.ic_chevron_right),
-            contentDescription = stringResource(R.string.arrow_forward),
-            tint = Color.Gray,
-        )
+        Icon(painterResource(R.drawable.ic_chevron_right),
+            contentDescription = null,
+            modifier = Modifier.size(24.dp),
+            tint = MaterialTheme.colorScheme.secondary)
+    }
+}
+
+class SettingsDarkModeParams : PreviewParameterProvider<Boolean> {
+    override val values = sequenceOf(false, true)
+}
+
+private val tracks = buildList {
+    for (i in 1..10) {
+        add(Track(i.toLong(), "Track $i", "Artist $i", "6:00"))
+    }
+}
+
+
+@Preview(showSystemUi = true)
+@Composable
+private fun SearchScreenPreview(@PreviewParameter(SettingsDarkModeParams::class) isDark: Boolean) {
+    PlaylistTheme(isDark) {
+        SearchContent(
+            "Query", SearchState.Success(tracks), {},
+            {}, {}, {}, {})
     }
 }

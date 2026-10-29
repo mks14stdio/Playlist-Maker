@@ -1,8 +1,5 @@
-package ru.mks14.playlistmaker.ui.screen
+package ru.mks14.playlistmaker.presentation.settings
 
-import android.app.Activity
-import android.content.Intent
-import android.graphics.drawable.Icon
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,36 +17,44 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.painter.Painter
-import androidx.compose.ui.input.pointer.motionEventSpy
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewParameter
+import androidx.compose.ui.tooling.preview.PreviewParameterProvider
 import androidx.compose.ui.unit.dp
-import androidx.core.view.WindowCompat
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ru.mks14.playlistmaker.R
 import ru.mks14.playlistmaker.ui.components.PlaylistSwitch
-import ru.mks14.playlistmaker.ui.theme.AppTheme
 import ru.mks14.playlistmaker.ui.theme.PlaylistTheme
 
 @Composable
-fun SettingsScreen(onBack: () -> Unit = {},
+fun SettingsScreen(appSettingsViewModel: AppSettingsViewModel,
+                    onBack: () -> Unit = {},
                    onShare: () -> Unit = {},
                    onSupport: () -> Unit = {},
                    onMoveToUserAgree: () -> Unit = {}) {
 
-    val appSettings = AppTheme.appSettings
+    val isDarkMode by appSettingsViewModel.isDarkMode.collectAsStateWithLifecycle()
+    SettingsContent(
+        isDarkMode, appSettingsViewModel::switchDarkMode,
+        onBack, onShare, onSupport, onMoveToUserAgree
+    )
+}
 
+@Composable
+private fun SettingsContent(
+    isDarkMode: Boolean, darkModeSwitch: (Boolean) -> Unit,
+    onBack: () -> Unit = {},
+    onShare: () -> Unit = {},
+    onSupport: () -> Unit = {},
+    onMoveToUserAgree: () -> Unit = {}
+) {
     Scaffold(
         topBar = {
             SettingsTopBar(onBack)
@@ -57,9 +62,9 @@ fun SettingsScreen(onBack: () -> Unit = {},
     ) { innerPadding ->
         Column(Modifier.padding(top = innerPadding.calculateTopPadding())) {
             MenuItem({
-                appSettings.switchDarkMode()
+                darkModeSwitch(!isDarkMode)
             }, {
-                PlaylistSwitch(appSettings.isDark)
+                PlaylistSwitch(isDarkMode)
             }, stringResource(R.string.dark_mode))
             MenuItemWithIcon(onShare,
                 stringResource(R.string.share_this_app),
@@ -76,13 +81,13 @@ fun SettingsScreen(onBack: () -> Unit = {},
                 painterResource(R.drawable.ic_chevron_right)
             )
         }
-
     }
 }
 
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SettingsTopBar(onBack: () -> Unit) {
+private fun SettingsTopBar(onBack: () -> Unit) {
     TopAppBar(
         title = {
             Text(
@@ -107,16 +112,20 @@ fun SettingsTopBar(onBack: () -> Unit) {
         })
 }
 
+class SettingsDarkModeParams : PreviewParameterProvider<Boolean> {
+    override val values = sequenceOf(false, true)
+}
+
 @Preview(showSystemUi = true)
 @Composable
-fun SettingsScreenPreview() {
-    PlaylistTheme(false) {
-        SettingsScreen()
+private fun SettingsScreenPreview(@PreviewParameter(SettingsDarkModeParams::class) isDark: Boolean) {
+    PlaylistTheme(isDark) {
+        SettingsContent(isDark, {})
     }
 }
 
 @Composable
-fun MenuItemWithIcon(callback: () -> Unit, text: String, icon: Painter) {
+private fun MenuItemWithIcon(callback: () -> Unit, text: String, icon: Painter) {
     MenuItem(callback, {
         Icon(painter = icon, contentDescription = null,
             tint = MaterialTheme.colorScheme.secondary)
