@@ -1,5 +1,6 @@
 package ru.mks14.playlistmaker.presentation.search
 
+import android.content.Context
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -48,6 +49,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -57,14 +59,19 @@ import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import org.koin.compose.viewmodel.koinViewModel
 import ru.mks14.playlistmaker.domain.model.Track
 import ru.mks14.playlistmaker.ui.theme.AppTheme
 import ru.mks14.playlistmaker.ui.theme.PlaylistTheme
 
+fun SearchState.EmptyResult.toUIError(context: Context) = context.getString(R.string.search_error_message, query)
+
 @Composable
 fun SearchScreen(
-    searchViewModel: SearchViewModel, onDetailScreen: (Track) -> Unit, onBack: () -> Unit
+    onDetailScreen: (Track) -> Unit, onBack: () -> Unit
 ) {
+    val searchViewModel: SearchViewModel = koinViewModel()
+
     var query by rememberSaveable {
         mutableStateOf("")
     }
@@ -227,7 +234,7 @@ private fun SearchResults(
 ) {
     when (screenState) {
         is SearchState.Initial -> {
-            // Ничего не показываем в начальном состоянии
+
         }
 
         is SearchState.Searching -> {
@@ -250,6 +257,11 @@ private fun SearchResults(
                     }
                 }
             }
+        }
+        is SearchState.EmptyResult -> {
+            InformerState(
+                titleText = screenState.toUIError(LocalContext.current),
+            )
         }
 
         is SearchState.Fail -> {

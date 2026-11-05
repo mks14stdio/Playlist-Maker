@@ -1,5 +1,7 @@
 package ru.mks14.playlistmaker.presentation.settings
 
+import android.content.ActivityNotFoundException
+import android.content.Intent
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,25 +24,65 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat.getString
+import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ru.mks14.playlistmaker.R
 import ru.mks14.playlistmaker.ui.components.PlaylistSwitch
 import ru.mks14.playlistmaker.ui.theme.PlaylistTheme
 
 @Composable
-fun SettingsScreen(appSettingsViewModel: AppSettingsViewModel,
-                    onBack: () -> Unit = {},
-                   onShare: () -> Unit = {},
-                   onSupport: () -> Unit = {},
-                   onMoveToUserAgree: () -> Unit = {}) {
+fun SettingsScreen(
+    appSettingsViewModel: AppSettingsViewModel,
+    onBack: () -> Unit = {},
+) {
 
     val isDarkMode by appSettingsViewModel.isDarkMode.collectAsStateWithLifecycle()
+
+    val context = LocalContext.current
+    val onShare = {
+        val intent = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_TEXT, "Hello World")
+        }
+        context.startActivity(Intent.createChooser(intent, "Поделится"))
+    }
+    val onSupport: () -> Unit = {
+        val intent = Intent(Intent.ACTION_SENDTO).apply {
+            data = "mailto:".toUri()
+
+            val emailAddress = getString(context, R.string.my_email)
+            putExtra(Intent.EXTRA_EMAIL, arrayOf(emailAddress))
+
+            putExtra(Intent.EXTRA_SUBJECT, getString(context, R.string.email_subject))
+            putExtra(Intent.EXTRA_TEXT, getString(context, R.string.email_text))
+
+
+        }
+
+        intent.resolveActivity(context.packageManager)?.let {
+            context.startActivity(intent)
+        }
+    }
+    val onMoveToUserAgree = {
+        val intent =
+            Intent(Intent.ACTION_VIEW, getString(context, R.string.user_url).toUri())
+        try {
+            context.startActivity(intent)
+        } catch (e: ActivityNotFoundException) {
+
+        }
+    }
+
+
+
     SettingsContent(
         isDarkMode, appSettingsViewModel::switchDarkMode,
         onBack, onShare, onSupport, onMoveToUserAgree
@@ -66,7 +108,8 @@ private fun SettingsContent(
             }, {
                 PlaylistSwitch(isDarkMode)
             }, stringResource(R.string.dark_mode))
-            MenuItemWithIcon(onShare,
+            MenuItemWithIcon(
+                onShare,
                 stringResource(R.string.share_this_app),
                 painterResource(R.drawable.ic_share)
             )
@@ -127,8 +170,10 @@ private fun SettingsScreenPreview(@PreviewParameter(SettingsDarkModeParams::clas
 @Composable
 private fun MenuItemWithIcon(callback: () -> Unit, text: String, icon: Painter) {
     MenuItem(callback, {
-        Icon(painter = icon, contentDescription = null,
-            tint = MaterialTheme.colorScheme.secondary)
+        Icon(
+            painter = icon, contentDescription = null,
+            tint = MaterialTheme.colorScheme.secondary
+        )
     }, text)
 }
 

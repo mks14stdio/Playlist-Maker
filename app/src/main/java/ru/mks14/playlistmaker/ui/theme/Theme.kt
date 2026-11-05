@@ -80,7 +80,6 @@ val LocalAppColorScheme = staticCompositionLocalOf<AppColorScheme> {
 @Composable
 fun PlaylistTheme(
     darkTheme: Boolean,
-    // Dynamic color is available on Android 12+
     dynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {

@@ -7,11 +7,11 @@ import ru.mks14.playlistmaker.data.network.RetrofitNetworkClient
 import ru.mks14.playlistmaker.domain.api.TrackRepository
 
 val repositoryModule = module {
-    factory<NetworkClient>{
+    single<NetworkClient>{
         RetrofitNetworkClient()
     }
 
-    factory<TrackRepository> {
+    single<TrackRepository> {
         TrackRepositoryImpl(get())
     }
 }
