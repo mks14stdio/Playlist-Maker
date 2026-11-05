@@ -19,7 +19,7 @@
     <string name="no_tracks_found">Nothing was found</string>
 
 
-
+    <string name="search_error_message">Error while searching: %1$s</string>
     <string name="arrow_forward" translatable="false">Arrow Forward</string>
 
 </resources>

@@ -30,18 +30,3 @@ val YSTextFont = FontFamily(
         )
     )
 )
-
-/*
-val YSTextFont = FontFamily(
-    Font(R.font.ystext_upright_weight_vf, FontWeight.W500),
-    Font(R.font.ystext_bold, FontWeight.Bold, style = FontStyle.Normal),
-    Font(R.font.ystext_light, FontWeight.Light, style = FontStyle.Normal),
-    Font(R.font.ystext_medium, FontWeight.Medium, style = FontStyle.Normal),
-    Font(R.font.ystext_regular, FontWeight.Normal, style = FontStyle.Normal),
-
-    Font(R.font.ystext_bolditalic, FontWeight.Bold, FontStyle.Italic),
-    Font(R.font.ystext_lightitalic, FontWeight.Light, FontStyle.Italic),
-    Font(R.font.ystext_mediumitalic, FontWeight.Medium, FontStyle.Italic),
-    Font(R.font.ystext_regularitalic, FontWeight.Normal, FontStyle.Italic),
-)
-*/
