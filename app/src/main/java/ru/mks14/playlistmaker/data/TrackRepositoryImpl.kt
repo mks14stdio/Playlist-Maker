@@ -14,14 +14,14 @@ class TrackRepositoryImpl(
 ) : TrackRepository {
 
     val tracksDto = listOf<TrackDTO>(
-        TrackDTO(1, "Yesterday (Remastered 2009)", "The Beatles", 125000L),
-        TrackDTO(2, "Here Comes The Sun (Remastered...)", "The Beatles", 187000L),
-        TrackDTO(3, "No Reply", "The Beatles", 152000L),
-        TrackDTO(4, "Let It Be", "The Beatles", 243000L),
-        TrackDTO(5, "Girl", "The Beatles", 138000L),
-        TrackDTO(6, "Michelle", "The Beatles", 167000L),
-        TrackDTO(7, "Eleanor Rigby", "The Beatles", 198000L),
-        TrackDTO(8, "Come Together", "The Beatles", 259000L)
+        TrackDTO(1, "Yesterday (Remastered 2009)", "The Beatles", 125000L, "", false),
+        TrackDTO(2, "Here Comes The Sun (Remastered...)", "The Beatles", 187000L, "", false),
+        TrackDTO(3, "No Reply", "The Beatles", 152000L, "", false),
+        TrackDTO(4, "Let It Be", "The Beatles", 243000L, "", false),
+        TrackDTO(5, "Girl", "The Beatles", 138000L, "", false),
+        TrackDTO(6, "Michelle", "The Beatles", 167000L, "", false),
+        TrackDTO(7, "Eleanor Rigby", "The Beatles", 198000L, "", false),
+        TrackDTO(8, "Come Together", "The Beatles", 259000L, "", false)
     )
 
 
@@ -35,7 +35,7 @@ class TrackRepositoryImpl(
             val seconds = trackDTO.trackTimeMillis / 1000
             val minutes = seconds / 60
             val trackTime = "%02d:%02d".format(minutes, seconds % 60)
-            Track(trackDTO.id, trackDTO.trackName, trackDTO.artistName, trackTime)
+            Track(trackDTO.id, trackDTO.trackName, trackDTO.artistName, trackTime, trackDTO.image, trackDTO.favorite)
         }
     }
 
