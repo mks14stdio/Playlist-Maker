@@ -6,9 +6,14 @@ import androidx.compose.runtime.Composable
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.toRoute
 import kotlinx.serialization.Serializable
+import ru.mks14.playlistmaker.domain.model.Track
 import ru.mks14.playlistmaker.presentation.main.MainMenuScreen
+import ru.mks14.playlistmaker.presentation.playlist.PlaylistCreateScreen
+import ru.mks14.playlistmaker.presentation.playlist.PlaylistScreen
 import ru.mks14.playlistmaker.presentation.search.SearchScreen
+import ru.mks14.playlistmaker.presentation.search.TrackDetailScreen
 import ru.mks14.playlistmaker.presentation.settings.AppSettingsViewModel
 import ru.mks14.playlistmaker.presentation.settings.SettingsScreen
 
@@ -20,6 +25,24 @@ enum class Screen {
     Empty
 }
 
+sealed interface Screens {
+    @Serializable
+    object Main : Screens
+    @Serializable
+    object Search : Screens
+    @Serializable
+    object Settings : Screens
+    @Serializable
+    object Favorite : Screens
+    @Serializable
+    object Playlist : Screens
+    @Serializable
+    object PlaylistCreate : Screens
+    @Serializable
+    data class DetailScreen(val trackId: Long) : Screens
+}
+
+
 
 @Composable
 fun PlaylistHost(
@@ -27,37 +50,60 @@ fun PlaylistHost(
     appSettingsViewModel: AppSettingsViewModel
 ) {
     NavHost(
-        navController, startDestination = Screen.Main.name,
+        navController, startDestination = Screens.Main,
         enterTransition = { EnterTransition.None },
         exitTransition = { ExitTransition.None },
         popEnterTransition = { EnterTransition.None },
         popExitTransition = { ExitTransition.None }) {
-        composable(Screen.Main.name) {
+        composable<Screens.Main>() {
             MainMenuScreen(
                 {
-                    navController.navigate(Screen.Search.name)
+                    navController.navigate(Screens.Search)
                 },
                 {
-                    navController.navigate(Screen.Settings.name)
+                    navController.navigate(Screens.Settings)
                 },
                 {
-                    navController.navigate(Screen.Empty.name)
+                    navController.navigate(Screens.Playlist)
                 },
                 {
-                    navController.navigate(Screen.Empty.name)
+                    navController.navigate(Screens.Favorite)
                 }
             )
         }
 
-        composable(Screen.Empty.name) {  }
-
-        composable(Screen.Search.name) {
-            SearchScreen( {}, {
+        composable<Screens.Playlist> {
+            PlaylistScreen(onBack = {
                 navController.popBackStack()
+            }, onNewPlaylist = {
+                navController.navigate(Screens.PlaylistCreate)
             })
         }
 
-        composable(Screen.Settings.name) {
+        composable<Screens.PlaylistCreate> {
+            PlaylistCreateScreen { navController.popBackStack() }
+        }
+
+        composable<Screens.DetailScreen> { navBackStackEntry ->
+            val detailScreen = navBackStackEntry.toRoute<Screens.DetailScreen>()
+            TrackDetailScreen(
+                trackId = detailScreen.trackId,
+                onBack = { navController.popBackStack() }
+            )
+        }
+
+        composable<Screens.Search> {
+            SearchScreen(
+                onDetailScreen = { track ->
+                    navController.navigate(Screens.DetailScreen(track))
+                },
+                onBack = {
+                    navController.popBackStack()
+                }
+            )
+        }
+
+        composable<Screens.Settings>() {
             SettingsScreen(appSettingsViewModel) {
                 navController.popBackStack()
             }
