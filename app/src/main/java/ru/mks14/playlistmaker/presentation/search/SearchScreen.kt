@@ -73,7 +73,7 @@ fun SearchState.EmptyResult.toUIError(context: Context) = context.getString(R.st
 
 @Composable
 fun SearchScreen(
-    onDetailScreen: (Track) -> Unit, onBack: () -> Unit
+    onDetailScreen: (Long) -> Unit, onBack: () -> Unit
 ) {
     val searchViewModel: SearchViewModel = koinViewModel()
 
@@ -103,7 +103,7 @@ private fun SearchContent(
     onQueryValueChange: (String) -> Unit,
     onClear: () -> Unit,
     onSearch: () -> Unit,
-    onDetailScreen: (Track) -> Unit,
+    onDetailScreen: (Long) -> Unit,
     onBack: () -> Unit
 ) {
     Scaffold(
@@ -171,7 +171,7 @@ private fun SearchScreenTopBar(onBack: () -> Unit) {
 
 @Composable
 private fun SearchResults(
-    screenState: SearchState, modifier: Modifier = Modifier, onTrackClick: (Track) -> Unit
+    screenState: SearchState, modifier: Modifier = Modifier, onTrackClick: (Long) -> Unit
 ) {
     when (screenState) {
         is SearchState.Initial -> {
@@ -194,7 +194,7 @@ private fun SearchResults(
                 LazyColumn {
                     items(tracks, key = { it.id }) { track ->
                         TrackListItem(
-                            track = track, onTrackClick = { onTrackClick(track) })
+                            track = track, onTrackClick = { onTrackClick(track.id) })
                     }
                 }
             }
