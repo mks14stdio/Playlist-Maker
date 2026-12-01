@@ -16,9 +16,9 @@ import ru.mks14.playlistmaker.domain.model.Playlist
 import ru.mks14.playlistmaker.domain.model.Track
 
 class TrackDetailViewModel(
-    val trackId: Long,
+    trackId: Long,
     private val trackRepository: TrackRepository,
-    private val playlistsRepository: PlaylistsRepository
+    playlistsRepository: PlaylistsRepository
 ) : ViewModel() {
 
 
@@ -28,8 +28,6 @@ class TrackDetailViewModel(
         started = SharingStarted.WhileSubscribed(5_000),
         initialValue = null
     )
-
-
 
     fun toggleFavorite(track: Track, isFavorite: Boolean) {
         viewModelScope.launch(Dispatchers.IO) {

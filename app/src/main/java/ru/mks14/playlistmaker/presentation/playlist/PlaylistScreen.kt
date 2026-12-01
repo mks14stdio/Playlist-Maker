@@ -178,19 +178,19 @@ fun PlaylistPreview() {
             id = 1,
             name = "Best songs 2021",
             description = "My favorite songs",
-            tracks = List(98) { Track(it.toLong(), "Track $it", "Artist $it", "3:00", "", false) }
+            tracks = List(98) { Track(it.toLong(), "Track $it", "Artist $it", "3:00", null,null, false) }
         ),
         Playlist(
             id = 2,
             name = "Summer Party",
             description = "Summer vibes",
-            tracks = List(157) { Track(it.toLong(), "Track $it", "Artist $it", "3:00", "", false) }
+            tracks = List(157) { Track(it.toLong(), "Track $it", "Artist $it", "3:00", null, null, false) }
         ),
         Playlist(
             id = 3,
             name = "Morning",
             description = "Wake up",
-            tracks = List(32) { Track(it.toLong(), "Track $it", "Artist $it", "3:00", "", false) }
+            tracks = List(32) { Track(it.toLong(), "Track $it", "Artist $it", "3:00", null, null, false) }
         )
     )
 

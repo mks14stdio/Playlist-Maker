@@ -18,6 +18,9 @@
     <string name="check_connection">The download failed. Check your internet connection.</string>
     <string name="no_tracks_found">Nothing was found</string>
 
+    <string name="add_playlist">New Playlist</string>
+    <string name="new_playlist_name">Name*</string>
+    <string name="new_playlist_description">Description</string>
 
     <string name="search_error_message">Error while searching: %1$s</string>
     <string name="arrow_forward" translatable="false">Arrow Forward</string>
