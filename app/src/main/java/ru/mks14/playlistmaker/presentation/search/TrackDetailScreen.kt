@@ -47,6 +47,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import coil3.compose.AsyncImage
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 import ru.mks14.playlistmaker.R
@@ -174,9 +175,11 @@ fun TrackDetailContent(
                         .clip(RoundedCornerShape(8.dp))
                         .background(Color.LightGray)
                 ) {
-                    Image(
-                        painter = painterResource(id = R.drawable.ic_music),
-                        contentDescription = track.trackName,
+                    AsyncImage(
+                        model = track.highImage,
+                        placeholder = painterResource(R.drawable.ic_music),
+                        contentDescription = "Track ${track.trackName}",
+                        error = painterResource(R.drawable.ic_music),
                         modifier = Modifier.fillMaxSize(),
                         contentScale = ContentScale.Crop
                     )
@@ -273,7 +276,8 @@ private fun TrackDetailPreview() {
         trackName = "Yesterday (Remastered 2009)",
         artistName = "The Beatles",
         trackTime = "5:35",
-        image = "",
+        image = null,
+        highImage = null,
         favorite = false
     )
 

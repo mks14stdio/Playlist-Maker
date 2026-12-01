@@ -11,19 +11,12 @@ import kotlinx.serialization.Serializable
 import ru.mks14.playlistmaker.domain.model.Track
 import ru.mks14.playlistmaker.presentation.main.MainMenuScreen
 import ru.mks14.playlistmaker.presentation.playlist.PlaylistCreateScreen
+import ru.mks14.playlistmaker.presentation.playlist.PlaylistDetailScreen
 import ru.mks14.playlistmaker.presentation.playlist.PlaylistScreen
 import ru.mks14.playlistmaker.presentation.search.SearchScreen
 import ru.mks14.playlistmaker.presentation.search.TrackDetailScreen
 import ru.mks14.playlistmaker.presentation.settings.AppSettingsViewModel
 import ru.mks14.playlistmaker.presentation.settings.SettingsScreen
-
-@Serializable
-enum class Screen {
-    Main,
-    Search,
-    Settings,
-    Empty
-}
 
 sealed interface Screens {
     @Serializable
@@ -38,6 +31,8 @@ sealed interface Screens {
     object Playlist : Screens
     @Serializable
     object PlaylistCreate : Screens
+    @Serializable
+    data class PlaylistDetail(val playlistId: Long) : Screens
     @Serializable
     data class DetailScreen(val trackId: Long) : Screens
 }
@@ -71,13 +66,29 @@ fun PlaylistHost(
                 }
             )
         }
+        composable<Screens.PlaylistDetail> { navBackStackEntry ->
+            val args = navBackStackEntry.toRoute<Screens.PlaylistDetail>()
+            PlaylistDetailScreen(
+                playlistId = args.playlistId,
+                onBack = { navController.popBackStack() },
+                onTrackClick = { track ->
+                    navController.navigate(Screens.DetailScreen(track.id))
+                }
+            )
+        }
 
         composable<Screens.Playlist> {
-            PlaylistScreen(onBack = {
-                navController.popBackStack()
-            }, onNewPlaylist = {
-                navController.navigate(Screens.PlaylistCreate)
-            })
+            PlaylistScreen(
+                onBack = {
+                    navController.popBackStack()
+                },
+                onNewPlaylist = {
+                    navController.navigate(Screens.PlaylistCreate)
+                },
+                onPlaylistClick = { playlist ->
+                    navController.navigate(Screens.PlaylistDetail(playlist.id))
+                }
+            )
         }
 
         composable<Screens.PlaylistCreate> {
