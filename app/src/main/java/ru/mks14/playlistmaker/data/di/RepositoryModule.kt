@@ -12,9 +12,6 @@ import ru.mks14.playlistmaker.domain.api.SearchHistoryRepository
 import ru.mks14.playlistmaker.domain.api.TrackRepository
 
 val repositoryModule = module {
-    single<NetworkClient>{
-        RetrofitNetworkClient()
-    }
 
     single<DatabaseMock> {
         DatabaseMock()
@@ -29,6 +26,6 @@ val repositoryModule = module {
     }
 
     single<TrackRepository> {
-        TrackRepositoryImpl(get())
+        TrackRepositoryImpl(get(), get())
     }
 }
