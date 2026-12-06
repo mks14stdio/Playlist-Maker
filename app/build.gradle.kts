@@ -40,6 +40,7 @@ android {
 
 dependencies {
     implementation(libs.androidx.datastore)
+    implementation(libs.androidx.datastore.preferences.core)
 
     implementation(libs.androidx.room)
     implementation(libs.androidx.room.ktx)
