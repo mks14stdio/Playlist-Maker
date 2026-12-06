@@ -11,5 +11,5 @@ import ru.mks14.playlistmaker.data.local.entity.TrackEntity
 @Database(version = 1, entities = [PlaylistEntity::class, TrackEntity::class, PlaylistSongCrossRef::class])
 abstract class AppDataBase : RoomDatabase() {
     abstract fun trackDao() : TrackDao
-    abstract fun platlistDao() : PlaylistDao
+    abstract fun playlistDao() : PlaylistDao
 }
