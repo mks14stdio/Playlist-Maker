@@ -1,6 +1,5 @@
 package ru.mks14.playlistmaker.presentation.search
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -51,7 +50,6 @@ import coil3.compose.AsyncImage
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 import ru.mks14.playlistmaker.R
-import ru.mks14.playlistmaker.domain.model.Playlist
 import ru.mks14.playlistmaker.domain.model.Track
 import ru.mks14.playlistmaker.presentation.playlist.PlaylistListItem
 import ru.mks14.playlistmaker.ui.theme.PlaylistTheme

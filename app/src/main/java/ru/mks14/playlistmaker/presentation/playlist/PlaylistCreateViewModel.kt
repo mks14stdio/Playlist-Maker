@@ -1,6 +1,5 @@
 package ru.mks14.playlistmaker.presentation.playlist
 
-import androidx.compose.runtime.MutableState
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
@@ -23,11 +22,11 @@ class PlaylistCreateViewModel(
 
     fun create(name: String, description: String, coverImageUri: String?) {
         viewModelScope.launch(Dispatchers.IO) {
-            _state.value = PlaylistCreateState.Proccess
+            _state.value = PlaylistCreateState.Process
             try {
                 playlistsRepository.addNewPlaylist(name, description, coverImageUri)
                 _event.emit(PlaylistCreateEvent.Success)
-            } catch (e: Exception) {
+            } catch (_: Exception) {
                 _event.emit(PlaylistCreateEvent.Fail)
             }
             _state.value = PlaylistCreateState.Initial
@@ -38,7 +37,7 @@ class PlaylistCreateViewModel(
 
 sealed interface PlaylistCreateState {
     object Initial : PlaylistCreateState
-    object Proccess : PlaylistCreateState
+    object Process : PlaylistCreateState
 }
 
 sealed interface PlaylistCreateEvent {
