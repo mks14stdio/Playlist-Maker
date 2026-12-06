@@ -11,7 +11,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.map
+ import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -41,9 +41,14 @@ class SearchViewModel(
 
     private val _searchScreenState = MutableStateFlow<SearchState>(SearchState.Initial)
     val searchScreenState = _searchScreenState.asStateFlow()
-    val history: StateFlow<List<String>> = _query.map {
-        if (_query.value.isNotBlank()) getHistoryList() else emptyList()
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    val history: StateFlow<List<String>> = historyRepository.getHistory().filter {
+        history ->
+        history.contains(_query.value)
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5_000),
+        initialValue = emptyList()
+    )
 
     init {
         viewModelScope.launch {
@@ -88,5 +93,4 @@ class SearchViewModel(
         updateQuery("")
     }
 
-    private suspend fun getHistoryList() = historyRepository.getHistory()
 }

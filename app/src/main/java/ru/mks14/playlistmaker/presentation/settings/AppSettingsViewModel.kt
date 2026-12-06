@@ -1,14 +1,25 @@
 package ru.mks14.playlistmaker.presentation.settings
 
 import androidx.lifecycle.ViewModel
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.asStateFlow
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import ru.mks14.playlistmaker.domain.api.SettingsRepository
 
-class AppSettingsViewModel : ViewModel() {
-    private val _isDarkMode = MutableStateFlow<Boolean>(false);
-    val isDarkMode = _isDarkMode.asStateFlow()
+class AppSettingsViewModel(
+    private val settingsRepository: SettingsRepository
+) : ViewModel() {
+    val isDarkMode = settingsRepository.getDarkModeState()
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = false
+        )
 
-    fun switchDarkMode(isDark: Boolean) {
-        _isDarkMode.value = isDark
-    }
+    fun switchDarkMode(isDark: Boolean) =
+        viewModelScope.launch(Dispatchers.IO) {
+            settingsRepository.setDarkMode(isDark)
+        }
 }
