@@ -15,26 +15,21 @@ import ru.mks14.playlistmaker.data.local.entity.PlaylistWithSong
 @Dao
 interface PlaylistDao {
 
-    @Transaction
-    @Query("""
-        SELECT 
-            p.id AS id,
-            p.name AS name,
-            p.description AS description,
-            p.cover_image_uri AS cover_image_uri,
-            COUNT(ref.track_id) AS tracks_count
-        FROM playlists AS p
-        LEFT JOIN playlist_track_cross_ref ref ON p.id == ref.playlist_id
-        GROUP BY p.id
-    """)
-    fun getPlaylistSummaries(id: Long) : Flow<PlaylistSummary>
 
-    @Delete
-    suspend fun removeTrackRef(playlistSongCrossRef: PlaylistSongCrossRef)
+    @Transaction
+    @Query("SELECT * FROM playlists WHERE id = :id;")
+    fun getPlaylistWithTracks(id: Long) : Flow<PlaylistWithSong?>
+
+    @Transaction
+    @Query("SELECT * FROM playlists;")
+    fun getPlaylistsWithTracks() : Flow<List<PlaylistWithSong>>
+
+    @Query("DELETE FROM playlists WHERE id = :id;")
+    suspend fun deleteById(id: Long)
+
+    @Insert
+    suspend fun insertTrackIntoPlaylist(playlistSongCrossRef: PlaylistSongCrossRef)
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(playlistEntity: PlaylistEntity)
-
-    @Insert(onConflict = OnConflictStrategy.IGNORE)
-    suspend fun insertTrackIntoPlaylist(playlistSongCrossRef: PlaylistSongCrossRef)
 }
