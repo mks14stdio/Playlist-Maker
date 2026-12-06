@@ -3,9 +3,9 @@ package ru.mks14.playlistmaker.data
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
-import ru.mks14.playlistmaker.data.dto.TrackRequest
-import ru.mks14.playlistmaker.data.dto.TracksSearchRequest
-import ru.mks14.playlistmaker.data.dto.toDomain
+import ru.mks14.playlistmaker.data.network.dto.TrackRequest
+import ru.mks14.playlistmaker.data.network.dto.TracksSearchRequest
+import ru.mks14.playlistmaker.data.network.dto.toDomain
 import ru.mks14.playlistmaker.data.local.dao.PlaylistDao
 import ru.mks14.playlistmaker.data.local.dao.TrackDao
 import ru.mks14.playlistmaker.data.local.entity.PlaylistSongCrossRef
