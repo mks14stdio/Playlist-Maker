@@ -50,9 +50,9 @@ fun SettingsScreen(
     val onShare = {
         val intent = Intent(Intent.ACTION_SEND).apply {
             type = "text/plain"
-            putExtra(Intent.EXTRA_TEXT, "Hello World")
+            putExtra(Intent.EXTRA_TEXT, getString(context, R.string.share_data))
         }
-        context.startActivity(Intent.createChooser(intent, "Поделится"))
+        context.startActivity(Intent.createChooser(intent, getString(context,R.string.share)))
     }
     val onSupport: () -> Unit = {
         val intent = Intent(Intent.ACTION_SENDTO).apply {

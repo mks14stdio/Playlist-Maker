@@ -58,7 +58,9 @@ fun PlaylistScreen(
 
     when (val currentState = state) {
         PlaylistScreenState.Loading -> {
-            Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background), contentAlignment = Alignment.Center) {
+            Box(modifier = Modifier
+                .fillMaxSize()
+                .background(MaterialTheme.colorScheme.background), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator()
             }
         }
@@ -115,7 +117,7 @@ fun PlaylistContent(
             ) {
                 Icon(
                     imageVector = Icons.Default.Add,
-                    contentDescription = "New Playlist"
+                    contentDescription = stringResource(R.string.new_playlist)
                 )
             }
         }
@@ -156,21 +158,27 @@ fun PlaylistListItem(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Box(modifier = Modifier.size(60.dp).clip(RoundedCornerShape(8.dp))) {
+        Box(modifier = Modifier
+            .size(60.dp)
+            .clip(RoundedCornerShape(8.dp))) {
             if (playlist.coverImageUri != null) {
                 AsyncImage(
                     model = playlist.coverImageUri,
                     placeholder = painterResource(R.drawable.ic_music),
                     error =  painterResource(R.drawable.ic_music),
                     contentDescription = stringResource(R.string.playlist_cover),
-                    modifier = Modifier.fillMaxSize().background(Color.White),
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(Color.White),
                     contentScale = ContentScale.Crop
                 )
             } else {
                 Image(
                     painter = painterResource(id = R.drawable.ic_music),
                     contentDescription = stringResource(R.string.playlist_cover),
-                    modifier = Modifier.fillMaxSize().background(Color.White),
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(Color.White),
                     contentScale = ContentScale.Crop
                 )
             }
@@ -184,7 +192,7 @@ fun PlaylistListItem(
                 style = MaterialTheme.typography.bodyLarge
             )
             Text(
-                text = "${playlist.tracks.size} треков",
+                text = stringResource(R.string.tracks_count, playlist.tracks.size),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.secondary
             )

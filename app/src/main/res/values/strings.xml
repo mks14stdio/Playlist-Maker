@@ -34,5 +34,18 @@
     <string name="arrow_forward" translatable="false">Arrow Forward</string>
     <string name="media_is_empty">Your media library is empty</string>
     <string name="playlist_cover">Cover</string>
+    <string name="add_to_playlist">Add to playlist</string>
+    <string name="back">Back</string>
+    <string name="track">Track %1$s</string>
+    <string name="duration">Duration</string>
+    <string name="share">Share</string>
+    <string name="share_data" translatable="false">Hello World</string>
+    <string name="new_playlist">New Playlist</string>
+    <string name="tracks_count">%1$d tracks</string>
+    <string name="not_found">Not found!</string>
+    <string name="menu">Menu</string>
+    <string name="playlist_track_info">%1$d minutes • %2$d tracks</string>
+    <string name="add_cover">Add cover</string>
+    <string name="create">Create</string>
 
 </resources>

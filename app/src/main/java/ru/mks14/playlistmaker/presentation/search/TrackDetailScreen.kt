@@ -42,6 +42,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -103,7 +104,7 @@ fun TrackDetailScreen(
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Text(
-                        text = "Добавить в плейлист",
+                        text = stringResource(R.string.add_to_playlist),
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(bottom = 16.dp)
@@ -153,7 +154,7 @@ fun TrackDetailContent(
                     ) {
                         Icon(
                             painterResource(R.drawable.ic_chevron_left),
-                            contentDescription = "Назад"
+                            contentDescription = stringResource(R.string.back)
                         )
                     }
                 }
@@ -181,7 +182,7 @@ fun TrackDetailContent(
                     AsyncImage(
                         model = track.highImage,
                         placeholder = painterResource(R.drawable.ic_music),
-                        contentDescription = "Track ${track.trackName}",
+                        contentDescription = stringResource(R.string.track, track.trackName),
                         error = painterResource(R.drawable.ic_music),
                         modifier = Modifier.fillMaxSize(),
                         contentScale = ContentScale.Crop
@@ -222,7 +223,7 @@ fun TrackDetailContent(
                     ) {
                         Icon(
                             imageVector = Icons.Default.LibraryAdd,
-                            contentDescription = "Добавить в плейлист",
+                            contentDescription = stringResource(R.string.add_to_playlist),
                             tint = Color.Gray,
                             modifier = Modifier.size(26.dp)
                         )
@@ -241,7 +242,7 @@ fun TrackDetailContent(
                     ) {
                         Icon(
                             imageVector = if (isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
-                            contentDescription = "Избранное",
+                            contentDescription = stringResource(R.string.favorite),
                             tint = if (isFavorite) Color.Red else Color.Gray,
                             modifier = Modifier.size(26.dp)
                         )
@@ -256,7 +257,7 @@ fun TrackDetailContent(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "Длительность",
+                        text = stringResource(R.string.duration),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.secondary
                     )

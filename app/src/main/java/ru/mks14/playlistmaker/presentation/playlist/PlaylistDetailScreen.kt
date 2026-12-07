@@ -97,7 +97,7 @@ fun PlaylistDetailScreen(
             Box(
                 modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center
             ) {
-                Text("Не найдено!")
+                Text(stringResource(R.string.not_found))
             }
         }
 
@@ -134,7 +134,7 @@ fun PlaylistDetailContent(
                 ) {
                     Icon(
                         painterResource(R.drawable.ic_chevron_left),
-                        contentDescription = "Назад"
+                        contentDescription = stringResource(R.string.back)
                     )
                 }
             })
@@ -189,7 +189,11 @@ fun PlaylistDetailContent(
                         Spacer(modifier = Modifier.height(8.dp))
                     }
                     Text(
-                        text = "$totalMinutes минут • ${playlist.tracks.size} треков",
+                        text = stringResource(
+                            R.string.playlist_track_info,
+                            totalMinutes,
+                            playlist.tracks.size
+                        ),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onBackground
                     )
@@ -202,7 +206,9 @@ fun PlaylistDetailContent(
                     ) {
                         IconButton(onClick = {}) {
                             Icon(
-                                imageVector = Icons.Default.MoreVert, contentDescription = "Меню"
+                                imageVector = Icons.Default.MoreVert, contentDescription = stringResource(
+                                    R.string.menu
+                                )
                             )
                         }
                     }

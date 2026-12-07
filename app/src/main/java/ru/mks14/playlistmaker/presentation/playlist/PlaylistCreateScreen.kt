@@ -188,7 +188,7 @@ private fun PlaylistCreateContent(
                     } else {
                         Icon(
                             imageVector = Icons.Default.AddPhotoAlternate,
-                            contentDescription = "Добавить обложку",
+                            contentDescription = stringResource(R.string.add_cover),
                             modifier = Modifier.size(100.dp),
                             tint = Color(0xFFAEAEC0)
                         )
@@ -229,7 +229,7 @@ private fun PlaylistCreateContent(
                     )
                 ) {
                     Text(
-                        text = "Создать",
+                        text = stringResource(R.string.create),
                         style = MaterialTheme.typography.bodyLarge,
                         color = Color.White
                     )

@@ -25,5 +25,18 @@
     <string name="no_tracks_found">Ничего не нашлось</string>
     <string name="media_is_empty">Ваша медиатека пуста</string>
     <string name="playlist_cover">Обложка</string>
+    <string name="add_to_playlist">Добавить в плейлист</string>
+
+    <string name="menu">Меню</string>
+    <string name="back">Назад</string>
+    <string name="track">Track %1$s</string>
+    <string name="duration">Длительность</string>
+    <string name="share">Поделится</string>
+    <string name="new_playlist">New Playlist</string>
+    <string name="tracks_count">%1$d треков</string>
+    <string name="not_found">Не найдено!</string>
+    <string name="playlist_track_info">%1$d минут • %2$d треков</string>
+    <string name="add_cover">Добавить обложку</string>
+    <string name="create">Создать</string>
 
 </resources>
