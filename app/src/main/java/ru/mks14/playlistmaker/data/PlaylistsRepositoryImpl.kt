@@ -7,6 +7,7 @@ import ru.mks14.playlistmaker.data.local.entity.PlaylistEntity
 import ru.mks14.playlistmaker.data.local.entity.toPlaylistDomain
 import ru.mks14.playlistmaker.domain.api.PlaylistsRepository
 import ru.mks14.playlistmaker.domain.model.Playlist
+import ru.mks14.playlistmaker.domain.model.Track
 
 class PlaylistsRepositoryImpl(
     private val playlistDao: PlaylistDao
@@ -17,7 +18,8 @@ class PlaylistsRepositoryImpl(
     }
 
     override fun getAllPlaylists(): Flow<List<Playlist>> {
-        return playlistDao.getPlaylistsWithTracks().map { it.map { it.toPlaylistDomain() } }
+        return playlistDao.getPlaylistsWithTracks()
+            .map { it.map { playlist -> playlist.toPlaylistDomain() } }
     }
 
     override suspend fun addNewPlaylist(name: String, description: String, coverImageUri: String?) {
@@ -31,7 +33,5 @@ class PlaylistsRepositoryImpl(
         )
     }
 
-    override suspend fun deletePlaylistById(id: Long) {
-        playlistDao.deleteById(id)
-    }
+
 }
