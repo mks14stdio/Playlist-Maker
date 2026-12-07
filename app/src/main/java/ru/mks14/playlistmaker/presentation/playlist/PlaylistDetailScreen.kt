@@ -60,10 +60,7 @@ fun PlaylistDetailScreen(
     val state by viewModel.playlist.collectAsStateWithLifecycle()
     when (val currentState = state) {
         DetailScreenState.Loading -> {
-            Box(
-                modifier = Modifier.fillMaxSize(),
-                contentAlignment = Alignment.Center
-            ) {
+            Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator()
             }
         }
@@ -134,7 +131,7 @@ fun PlaylistDetailContent(
                             .fillMaxWidth()
                             .aspectRatio(1f)
                             .clip(RoundedCornerShape(8.dp))
-                            .background(Color.LightGray)
+                            .background(Color.White)
                     ) {
                         AsyncImage(
                             model = playlist.coverImageUri,
@@ -216,6 +213,7 @@ private fun PlaylistTrackItem(
             contentDescription = null,
             modifier = Modifier
                 .size(48.dp)
+                .background(Color.White)
                 .clip(RoundedCornerShape(8.dp)),
             contentScale = ContentScale.Crop
         )
