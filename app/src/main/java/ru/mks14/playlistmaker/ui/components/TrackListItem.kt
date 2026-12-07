@@ -39,7 +39,7 @@ fun TrackListItem(track: Track,
             .combinedClickable(onClick = {
                 onTrackClick(track)
             }, onLongClick = { onLongTrackClick(track) })
-            .padding(horizontal = 14.dp, vertical = 8.dp),
+            .padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {

@@ -85,13 +85,12 @@ private fun SearchContent(
                 .fillMaxSize()
                 .padding(iPadding)
         ) {
-            Box() {
+            Box {
 
                 Column {
                     Spacer(Modifier.height(36.dp + 16.dp))
                     SearchResults(
-                        screenState = state,
-                        onTrackClick = onDetailScreen
+                        screenState = state, onTrackClick = onDetailScreen
                     )
                 }
                 SearchTextField(
@@ -160,7 +159,10 @@ private fun SearchResults(
             LazyColumn {
                 items(tracks, key = { it.id }) { track ->
                     TrackListItem(
-                        track = track, onTrackClick = { onTrackClick(track.id) })
+                        track = track,
+                        onTrackClick = { onTrackClick(track.id) },
+                        modifier = Modifier.padding(horizontal = 14.dp)
+                    )
                 }
 
             }
@@ -199,8 +201,6 @@ private val tracks = buildList {
 @Composable
 private fun SearchScreenPreview(@PreviewParameter(SettingsDarkModeParams::class) isDark: Boolean) {
     PlaylistTheme(isDark) {
-        SearchContent(
-            "Query", emptyList(), SearchState.Success(tracks), {},
-            {}, {}, {}, {})
+        SearchContent("Query", emptyList(), SearchState.Success(tracks), {}, {}, {}, {}, {})
     }
 }

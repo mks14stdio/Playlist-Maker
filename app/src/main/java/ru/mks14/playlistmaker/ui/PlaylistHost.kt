@@ -21,22 +21,28 @@ import ru.mks14.playlistmaker.presentation.settings.SettingsScreen
 sealed interface Screens {
     @Serializable
     object Main : Screens
+
     @Serializable
     object Search : Screens
+
     @Serializable
     object Settings : Screens
+
     @Serializable
     object Favorite : Screens
+
     @Serializable
     object Playlist : Screens
+
     @Serializable
     object PlaylistCreate : Screens
+
     @Serializable
     data class PlaylistDetail(val playlistId: Long) : Screens
+
     @Serializable
     data class DetailScreen(val trackId: Long) : Screens
 }
-
 
 
 @Composable
@@ -125,9 +131,10 @@ fun PlaylistHost(
         }
 
         composable<Screens.Favorite> {
-            FavoriteScreen {
-                track ->
-                navController.navigate(Screens.DetailScreen(track.id))
+            FavoriteScreen(onBack = { navController.popBackStack() }) { track ->
+                navController.navigate(
+                    Screens.DetailScreen(track.id)
+                )
             }
         }
 
@@ -142,9 +149,10 @@ fun PlaylistHost(
             )
         }
 
-        composable<Screens.Settings>() {
+        composable<Screens.Settings> {
             SettingsScreen(appSettingsViewModel) {
                 navController.popBackStack()
             }
         }
-    }}
+    }
+}

@@ -71,7 +71,12 @@ fun TrackDetailScreen(
     val track by viewModel.track.collectAsStateWithLifecycle()
 
     if (track == null) {
-        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(MaterialTheme.colorScheme.background),
+            contentAlignment = Alignment.Center
+        ) {
             CircularProgressIndicator()
         }
     } else {
