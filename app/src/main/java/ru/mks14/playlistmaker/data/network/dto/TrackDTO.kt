@@ -22,7 +22,7 @@ fun TrackDTO.toDomain() = Track(
 )
 
 private fun String?.toHigh(): String? {
-    return this?.replace(Regex("/[^/]+$"), "/3000x3000bb.jpg")
+    return this?.replace(Regex("/[^/]+$"), "/1000x1000bb.jpg")
 }
 
 private fun Long.toTime(): String {
