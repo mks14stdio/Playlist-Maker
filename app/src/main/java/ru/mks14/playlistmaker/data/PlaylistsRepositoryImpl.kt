@@ -7,7 +7,6 @@ import ru.mks14.playlistmaker.data.local.entity.PlaylistEntity
 import ru.mks14.playlistmaker.data.local.entity.toPlaylistDomain
 import ru.mks14.playlistmaker.domain.api.PlaylistsRepository
 import ru.mks14.playlistmaker.domain.model.Playlist
-import ru.mks14.playlistmaker.domain.model.Track
 
 class PlaylistsRepositoryImpl(
     private val playlistDao: PlaylistDao

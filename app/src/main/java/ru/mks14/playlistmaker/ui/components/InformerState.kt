@@ -18,7 +18,7 @@ import androidx.compose.ui.unit.sp
 
 @Composable
 fun InformerState(
-    titleText: String, emoji: Painter, subtitleText: String? = null, modifier: Modifier = Modifier
+    titleText: String, emoji: Painter, modifier: Modifier = Modifier, subtitleText: String? = null
 ) {
     Column(
         modifier = modifier

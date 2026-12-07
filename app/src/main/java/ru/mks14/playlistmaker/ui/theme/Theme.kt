@@ -53,25 +53,13 @@ private val appDarkColors = AppColorScheme(
     onSearch = onBackgroundColor
 )
 
-data class ApplicationSettings(
-    val isDark: Boolean = false,
-    val switchDarkMode: () -> Unit
-)
 
 object AppTheme {
     val colorScheme
         @Composable get() = LocalAppColorScheme.current
-
-    val appSettings
-        @Composable get() = LocalAppSettings.current
 }
 
-
-val LocalAppSettings = staticCompositionLocalOf<ApplicationSettings> {
-    ApplicationSettings(false, {})
-}
-
-val LocalAppColorScheme = staticCompositionLocalOf<AppColorScheme> {
+val LocalAppColorScheme = staticCompositionLocalOf {
     appLightColors
 }
 

@@ -30,7 +30,7 @@ class PlaylistCreateViewModel(
 ) : ViewModel() {
 
 
-    val _draft = MutableStateFlow(PlaylistDraft())
+    private val _draft = MutableStateFlow(PlaylistDraft())
     val draft: StateFlow<PlaylistDraft> = _draft
 
     fun updateName(name: String) = _draft.update { it.copy(name = name) }

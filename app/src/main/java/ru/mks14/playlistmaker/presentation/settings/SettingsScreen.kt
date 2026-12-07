@@ -76,7 +76,7 @@ fun SettingsScreen(
             Intent(Intent.ACTION_VIEW, getString(context, R.string.user_url).toUri())
         try {
             context.startActivity(intent)
-        } catch (e: ActivityNotFoundException) {
+        } catch (_: ActivityNotFoundException) {
 
         }
     }
