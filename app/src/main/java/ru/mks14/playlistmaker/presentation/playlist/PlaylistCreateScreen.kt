@@ -1,5 +1,11 @@
 package ru.mks14.playlistmaker.presentation.playlist
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -28,18 +34,20 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
+import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import coil3.compose.AsyncImage
 import org.koin.compose.viewmodel.koinViewModel
 import ru.mks14.playlistmaker.R
 import ru.mks14.playlistmaker.ui.theme.PlaylistTheme
@@ -48,12 +56,12 @@ import ru.mks14.playlistmaker.ui.theme.PlaylistTheme
 fun PlaylistCreateScreen(
     onBack: () -> Unit = {},
 ) {
-    val playlistCreateViewModel: PlaylistCreateViewModel = koinViewModel()
-    val state by playlistCreateViewModel.state.collectAsStateWithLifecycle()
+    val viewModel: PlaylistCreateViewModel = koinViewModel()
+    val draft by viewModel.draft.collectAsStateWithLifecycle()
+    val valid by viewModel.valid.collectAsStateWithLifecycle(initialValue = false)
 
     LaunchedEffect(Unit) {
-        playlistCreateViewModel.event.collect {
-                event ->
+        viewModel.event.collect { event ->
             when (event) {
                 is PlaylistCreateEvent.Success -> onBack()
                 else -> {}
@@ -61,32 +69,60 @@ fun PlaylistCreateScreen(
         }
     }
 
-    var name by remember { mutableStateOf("") }
-    var description by remember { mutableStateOf("") }
-    var coverUri by remember { mutableStateOf<String?>(null) }
+    val context = LocalContext.current
 
+
+    val imagePickerLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.GetContent()
+    ) { uri: Uri? ->
+        uri?.let {
+            viewModel.updateCoverUri(it.toString())
+        }
+    }
+
+    val permissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { isGranted: Boolean ->
+        if (isGranted) {
+            imagePickerLauncher.launch("image/*")
+        }
+    }
 
     PlaylistCreateContent(
-        name = name,
-        onNameChange = { name = it },
-        description = description,
-        onDescriptionChange = { description = it },
-        coverUri = coverUri,
-        onSelectCover = { },
-        onBack = onBack,
-        onCreate = {
-            if (name.isNotBlank() && (state is PlaylistCreateState.Initial)) {
-                playlistCreateViewModel.create(name, description, coverUri)
+        name = draft.name,
+        onNameChange = viewModel::updateName,
+        description = draft.description,
+        onDescriptionChange = viewModel::updateDescription,
+        coverUri = draft.coverImageUri,
+        onSelectCover = {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                imagePickerLauncher.launch("image/*")
+            } else {
+                when {
+                    ContextCompat.checkSelfPermission(
+                        context,
+                        Manifest.permission.READ_EXTERNAL_STORAGE
+                    ) == PackageManager.PERMISSION_GRANTED -> {
+                        imagePickerLauncher.launch("image/*")
+                    }
+
+                    else -> {
+                        permissionLauncher.launch(Manifest.permission.READ_EXTERNAL_STORAGE)
+                    }
+                }
             }
+
         },
-        state = state
+        onBack = onBack,
+        onCreate = viewModel::create,
+        valid = valid
     )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun PlaylistCreateContent(
-    state: PlaylistCreateState,
+    valid: Boolean,
     name: String,
     onNameChange: (String) -> Unit,
     description: String,
@@ -96,9 +132,6 @@ private fun PlaylistCreateContent(
     onBack: () -> Unit,
     onCreate: () -> Unit
 ) {
-
-
-
     Scaffold(
         topBar = {
             TopAppBar(
@@ -145,12 +178,21 @@ private fun PlaylistCreateContent(
                         .clickable(onClick = onSelectCover),
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(
-                        imageVector = Icons.Default.AddPhotoAlternate,
-                        contentDescription = "Добавить обложку",
-                        modifier = Modifier.size(100.dp),
-                        tint = Color(0xFFAEAEC0)
-                    )
+                    if (coverUri != null) {
+                        AsyncImage(
+                            model = coverUri.toUri(),
+                            contentDescription = stringResource(R.string.playlist_cover),
+                            modifier = Modifier.fillMaxSize(),
+                            contentScale = ContentScale.Crop
+                        )
+                    } else {
+                        Icon(
+                            imageVector = Icons.Default.AddPhotoAlternate,
+                            contentDescription = "Добавить обложку",
+                            modifier = Modifier.size(100.dp),
+                            tint = Color(0xFFAEAEC0)
+                        )
+                    }
                 }
 
                 Spacer(modifier = Modifier.height(8.dp))
@@ -176,7 +218,7 @@ private fun PlaylistCreateContent(
 
                 Button(
                     onClick = onCreate,
-                    enabled = name.isNotBlank() && (state is PlaylistCreateState.Initial),
+                    enabled = valid,
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(48.dp),
@@ -202,7 +244,7 @@ private fun PlaylistCreateContent(
 private fun PlaylistCreatePreview() {
     PlaylistTheme(darkTheme = false) {
         PlaylistCreateContent(
-            state = PlaylistCreateState.Initial,
+            valid = false,
             name = "",
             onNameChange = {},
             description = "",
