@@ -1,5 +1,7 @@
 package ru.mks14.playlistmaker.presentation.favorite
 
+import android.content.Context
+import android.widget.Toast
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -14,9 +16,11 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -28,10 +32,24 @@ import ru.mks14.playlistmaker.ui.components.InformerState
 import ru.mks14.playlistmaker.ui.components.TrackListItem
 import ru.mks14.playlistmaker.ui.theme.PlaylistTheme
 
+private fun FavoriteEvent.RemoveFromFavorite.toUIMsg(context: Context) = context.getString(R.string.remove_from_favorites, this.trackName)
+
 @Composable
 fun FavoriteScreen(onTrackClick: (Track) -> Unit) {
     val viewModel: FavoriteViewModel = koinViewModel()
     val state by viewModel.tracks.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+
+    LaunchedEffect(Unit) {
+        viewModel.event.collect {
+            event ->
+            when (event) {
+                is FavoriteEvent.RemoveFromFavorite -> {
+                    Toast.makeText(context, event.toUIMsg(context), Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+    }
 
     when (val currentState = state) {
         FavoriteState.Error -> {}
@@ -46,7 +64,8 @@ fun FavoriteScreen(onTrackClick: (Track) -> Unit) {
         is FavoriteState.Success -> {
             FavoriteContent(
                 tracks = currentState.tracks,
-                onTrackClick = onTrackClick
+                onTrackClick = onTrackClick,
+                onLongTrackClick = viewModel::removeFromFavorite
             )
         }
     }
@@ -55,7 +74,8 @@ fun FavoriteScreen(onTrackClick: (Track) -> Unit) {
 @Composable
 private fun FavoriteContent(
     tracks: List<Track>,
-    onTrackClick: (Track) -> Unit
+    onTrackClick: (Track) -> Unit,
+    onLongTrackClick: (Track) -> Unit
 ) {
 
     Scaffold(
@@ -77,7 +97,7 @@ private fun FavoriteContent(
             } else {
                 LazyColumn {
                     items(tracks, key = { it.id }) {
-                        TrackListItem(track = it, onTrackClick = onTrackClick)
+                        TrackListItem(track = it, onTrackClick = onTrackClick, onLongTrackClick = onLongTrackClick)
                     }
                 }
             }
@@ -106,7 +126,7 @@ private fun FavoritePreview() {
     }
 
     PlaylistTheme(isSystemInDarkTheme()) {
-        FavoriteContent(tracks, {})
+        FavoriteContent(tracks, {}, {})
     }
 }
 

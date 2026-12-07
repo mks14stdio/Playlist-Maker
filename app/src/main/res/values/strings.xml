@@ -19,7 +19,7 @@
     <string name="no_tracks_found">Nothing was found</string>
     <string name="сonnection_problems">Connection problems</string>
 
-
+    <string name="remove_from_favorites">Track \"%s\" removed from favorites</string>
 
 
     <string name="add_playlist">New Playlist</string>

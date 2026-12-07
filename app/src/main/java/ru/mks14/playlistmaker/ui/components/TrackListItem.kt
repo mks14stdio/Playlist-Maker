@@ -1,6 +1,6 @@
 package ru.mks14.playlistmaker.ui.components
 
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -23,13 +23,16 @@ import ru.mks14.playlistmaker.domain.model.Track
 
 
 @Composable
-fun TrackListItem(track: Track, onTrackClick: (Track) -> Unit, modifier: Modifier = Modifier) {
+fun TrackListItem(track: Track,
+                  onTrackClick: (Track) -> Unit,
+                  modifier: Modifier = Modifier,
+                  onLongTrackClick: (Track) -> Unit = {}) {
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clickable(onClick = {
+            .combinedClickable(onClick = {
                 onTrackClick(track)
-            })
+            }, onLongClick = { onLongTrackClick(track) })
             .padding(horizontal = 14.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),

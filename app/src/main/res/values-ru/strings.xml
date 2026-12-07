@@ -9,6 +9,9 @@
     <string name="new_playlist_name">Название*</string>
     <string name="new_playlist_description">Описание</string>
 
+    <string name="remove_from_favorites">Track \"%s\" removed from favorites</string>
+
+
     <string name="dark_mode">Темная тема</string>
     <string name="share_this_app">Поделиться приложением</string>
     <string name="app_support">Написать в поддержку</string>
