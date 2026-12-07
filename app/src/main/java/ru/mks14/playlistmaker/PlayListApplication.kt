@@ -25,7 +25,7 @@ class PlayListApplication : Application() {
             androidContext(this@PlayListApplication)
             val viewModelModule = module {
                 viewModel { SearchViewModel(get(), get()) }
-                viewModel { PlaylistCreateViewModel(get()) }
+                viewModel { PlaylistCreateViewModel(androidContext(),get()) }
                 viewModel { PlaylistsViewModel(get()) }
                 viewModel { (trackId: Long) ->
                     TrackDetailViewModel(trackId, get(), get()) }
