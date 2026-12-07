@@ -9,7 +9,7 @@
     <string name="new_playlist_name">Название*</string>
     <string name="new_playlist_description">Описание</string>
 
-    <string name="remove_from_favorites">Track \"%s\" removed from favorites</string>
+    <string name="remove_from_favorites">Трек \"%s\" удалён из избранных</string>
 
     <string name="dialog_delete_track_title">Убрать трек?</string>
     <string name="dialog_delete_track_message">Вы действительно хотите убрать «%1$s» из этого плейлиста?</string>
@@ -29,10 +29,10 @@
 
     <string name="menu">Меню</string>
     <string name="back">Назад</string>
-    <string name="track">Track %1$s</string>
+    <string name="track">Трек %1$s</string>
     <string name="duration">Длительность</string>
     <string name="share">Поделится</string>
-    <string name="new_playlist">New Playlist</string>
+    <string name="new_playlist">Новый плейлист</string>
     <string name="tracks_count">%1$d треков</string>
     <string name="not_found">Не найдено!</string>
     <string name="playlist_track_info">%1$d минут • %2$d треков</string>
