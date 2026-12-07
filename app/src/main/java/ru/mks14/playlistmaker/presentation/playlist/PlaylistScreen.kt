@@ -39,6 +39,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import coil3.compose.AsyncImage
 import org.koin.compose.viewmodel.koinViewModel
 import ru.mks14.playlistmaker.R
 import ru.mks14.playlistmaker.domain.model.Playlist
@@ -155,14 +156,25 @@ fun PlaylistListItem(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Image(
-            painter = painterResource(id = R.drawable.ic_music),
-            contentDescription = null,
-            modifier = Modifier
-                .size(60.dp)
-                .clip(RoundedCornerShape(8.dp)),
-            contentScale = ContentScale.Crop
-        )
+        Box(modifier = Modifier.size(60.dp).clip(RoundedCornerShape(8.dp))) {
+            if (playlist.coverImageUri != null) {
+                AsyncImage(
+                    model = playlist.coverImageUri,
+                    placeholder = painterResource(R.drawable.ic_music),
+                    error =  painterResource(R.drawable.ic_music),
+                    contentDescription = stringResource(R.string.playlist_cover),
+                    modifier = Modifier.fillMaxSize().background(Color.White),
+                    contentScale = ContentScale.Crop
+                )
+            } else {
+                Image(
+                    painter = painterResource(id = R.drawable.ic_music),
+                    contentDescription = stringResource(R.string.playlist_cover),
+                    modifier = Modifier.fillMaxSize().background(Color.White),
+                    contentScale = ContentScale.Crop
+                )
+            }
+        }
         Column(
             modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.Center
