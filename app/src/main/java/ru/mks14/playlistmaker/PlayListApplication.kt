@@ -9,6 +9,7 @@ import ru.mks14.playlistmaker.data.di.dataStoreModule
 import ru.mks14.playlistmaker.data.di.databaseModule
 import ru.mks14.playlistmaker.data.di.networkModule
 import ru.mks14.playlistmaker.data.di.repositoryModule
+import ru.mks14.playlistmaker.presentation.favorite.FavoriteViewModel
 import ru.mks14.playlistmaker.presentation.playlist.PlaylistCreateViewModel
 import ru.mks14.playlistmaker.presentation.playlist.PlaylistDetailViewModel
 import ru.mks14.playlistmaker.presentation.playlist.PlaylistsViewModel
@@ -29,6 +30,9 @@ class PlayListApplication : Application() {
                 viewModel { (trackId: Long) ->
                     TrackDetailViewModel(trackId, get(), get()) }
                 viewModel { AppSettingsViewModel(get()) }
+                viewModel {
+                    FavoriteViewModel(get())
+                }
                 viewModel { (playlistId: Long) ->
                     PlaylistDetailViewModel(playlistId, get())
                 }

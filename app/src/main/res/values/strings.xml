@@ -26,7 +26,7 @@
     <string name="new_playlist_name">Name*</string>
     <string name="new_playlist_description">Description</string>
 
-    <string name="search_error_message">Error while searching: %1$s</string>
     <string name="arrow_forward" translatable="false">Arrow Forward</string>
+    <string name="media_is_empty">Your media library is empty</string>
 
 </resources>
