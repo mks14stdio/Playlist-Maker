@@ -1,4 +1,4 @@
-package ru.mks14.playlistmaker.data.dto
+package ru.mks14.playlistmaker.data.network.dto
 
 import ru.mks14.playlistmaker.domain.model.Track
 import java.util.Locale

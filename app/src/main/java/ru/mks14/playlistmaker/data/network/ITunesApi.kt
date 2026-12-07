@@ -2,7 +2,7 @@ package ru.mks14.playlistmaker.data.network
 
 import retrofit2.http.GET
 import retrofit2.http.Query
-import ru.mks14.playlistmaker.data.dto.TracksSearchResponse
+import ru.mks14.playlistmaker.data.network.dto.TracksSearchResponse
 
 interface ITunesApi {
     @GET("/search")

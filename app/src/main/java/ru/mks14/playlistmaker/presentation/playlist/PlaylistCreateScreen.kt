@@ -1,9 +1,5 @@
 package ru.mks14.playlistmaker.presentation.playlist
 
-import android.net.Uri
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -46,7 +42,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.compose.viewmodel.koinViewModel
 import ru.mks14.playlistmaker.R
-import ru.mks14.playlistmaker.presentation.search.SearchViewModel
 import ru.mks14.playlistmaker.ui.theme.PlaylistTheme
 
 @Composable

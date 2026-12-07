@@ -8,7 +8,6 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
 import kotlinx.serialization.Serializable
-import ru.mks14.playlistmaker.domain.model.Track
 import ru.mks14.playlistmaker.presentation.main.MainMenuScreen
 import ru.mks14.playlistmaker.presentation.playlist.PlaylistCreateScreen
 import ru.mks14.playlistmaker.presentation.playlist.PlaylistDetailScreen
@@ -101,6 +100,10 @@ fun PlaylistHost(
                 trackId = detailScreen.trackId,
                 onBack = { navController.popBackStack() }
             )
+        }
+
+        composable<Screens.Favorite> {
+
         }
 
         composable<Screens.Search> {

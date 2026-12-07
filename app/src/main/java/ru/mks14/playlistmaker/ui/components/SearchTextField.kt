@@ -2,7 +2,6 @@ package ru.mks14.playlistmaker.ui.components
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -32,12 +31,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.focus.FocusManager
-import androidx.compose.ui.focus.FocusState
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
@@ -71,7 +67,7 @@ fun SearchTextField(
         SearchInputRow(query = query, onValueChange = onValueChange, onSearch = onSearch, onClear = onClear, onFocusChanged = { focused ->
             isFocused = focused
         })
-        AnimatedVisibility(isFocused && history.isNotEmpty() && query.isNotBlank()) {
+        AnimatedVisibility(isFocused && history.isNotEmpty() && query.isBlank()) {
             HorizontalDivider(
                 modifier = Modifier.padding(horizontal = 8.dp),
                 color = AppTheme.colorScheme.onSearch
@@ -106,7 +102,7 @@ private fun HistoryRequests(
                     modifier = Modifier.size(16.dp)
                 )
                 Spacer(modifier = Modifier.width(6.dp))
-                Text(text = historyList[index])
+                Text(text = historyList[index], color = Color.Black)
             }
         }
     }
@@ -116,7 +112,7 @@ private fun HistoryRequests(
 private fun SearchInputRow(query: String, onValueChange: (String) -> Unit, onSearch: () -> Unit, onClear: () -> Unit, onFocusChanged: (Boolean) -> Unit) {
     BasicTextField(
         cursorBrush = SolidColor(Color.Blue),
-        modifier = Modifier.fillMaxWidth().onFocusChanged { focusState ->
+        modifier = Modifier.fillMaxWidth().heightIn(min = 36.dp).onFocusChanged { focusState ->
             onFocusChanged(focusState.isFocused)
         },
         value = query,
@@ -200,7 +196,7 @@ private fun SearchTextFieldWithoutHistoryPreview() {
 private fun SearchTextFieldWithHistoryPreview() {
     MaterialTheme {
         SearchTextField(
-            query = "Hello World",
+            query = "",
             onValueChange = {},
             onClear = {},
             onSearch = {},

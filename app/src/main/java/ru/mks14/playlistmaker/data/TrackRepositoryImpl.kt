@@ -3,16 +3,22 @@ package ru.mks14.playlistmaker.data
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
-import ru.mks14.playlistmaker.data.dto.TrackRequest
-import ru.mks14.playlistmaker.data.dto.TracksSearchRequest
-import ru.mks14.playlistmaker.data.dto.toDomain
+import ru.mks14.playlistmaker.data.network.dto.TrackRequest
+import ru.mks14.playlistmaker.data.network.dto.TracksSearchRequest
+import ru.mks14.playlistmaker.data.network.dto.toDomain
+import ru.mks14.playlistmaker.data.local.dao.PlaylistDao
+import ru.mks14.playlistmaker.data.local.dao.TrackDao
+import ru.mks14.playlistmaker.data.local.entity.PlaylistSongCrossRef
+import ru.mks14.playlistmaker.data.local.entity.toDomain
+import ru.mks14.playlistmaker.data.local.entity.toEntity
 import ru.mks14.playlistmaker.data.network.NetworkClient
 import ru.mks14.playlistmaker.domain.api.TrackRepository
 import ru.mks14.playlistmaker.domain.model.Track
 
 
 class TrackRepositoryImpl(
-    private val database: DatabaseMock,
+    private val trackDao: TrackDao,
+    private val playlistDao: PlaylistDao,
     private val networkClient: NetworkClient
 ) : TrackRepository {
 
@@ -24,7 +30,7 @@ class TrackRepositoryImpl(
     }
 
     override fun getTrackById(id: Long): Flow<Track?> = flow {
-        val localTrack = database.findTrackById(id)
+        val localTrack = trackDao.getTrack(id)?.toDomain()
         if (localTrack != null) {
             emit(localTrack)
         } else {
@@ -32,7 +38,7 @@ class TrackRepositoryImpl(
                 val response = networkClient.lookUp(TrackRequest(id))
                 val remoteTrack = response.results.firstOrNull()?.toDomain()
                 if (remoteTrack != null) {
-                    database.insertTrack(remoteTrack)
+                    trackDao.insert(remoteTrack.toEntity())
                     emit(remoteTrack)
                 } else {
                     emit(null)
@@ -44,27 +50,15 @@ class TrackRepositoryImpl(
     }
 
 
-    override fun getTrackByNameAndArtist(track: Track): Flow<Track?> {
-        return database.getTrackByNameAndArtist(track)
-    }
-
     override suspend fun updateTrackFavoriteStatus(track: Track, isFavorite: Boolean) {
-        database.updateTrack(track.copy(favorite = isFavorite))
+        trackDao.update(track.copy(favorite = isFavorite).toEntity())
     }
 
-    override fun getFavoriteTracks(): Flow<List<Track>> {
-        return database.getFavoriteTracks()
+    override suspend fun insertTrackToPlaylist(track: Track, playlistId: Long) {
+        trackDao.insert(track.toEntity())
+        playlistDao.insertTrackIntoPlaylist(
+            PlaylistSongCrossRef(playlistId = playlistId, trackId = track.id)
+        )
     }
 
-    override suspend fun insertTrackToPlaylist(
-        track: Track,
-        playlistId: Long
-    ) {
-        database.insertTrack(track)
-        database.addTrackToPlaylist(track.id, playlistId)
-    }
-
-    override suspend fun deleteTrackFromPlaylist(track: Track, playlistId: Long) {
-        database.removeTrackFromPlaylist(track.id, playlistId)
-    }
 }

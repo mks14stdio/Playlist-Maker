@@ -1,9 +1,12 @@
 package ru.mks14.playlistmaker
 
 import android.app.Application
+import org.koin.android.ext.koin.androidContext
 import org.koin.core.context.startKoin
-import org.koin.dsl.module
 import org.koin.core.module.dsl.viewModel
+import org.koin.dsl.module
+import ru.mks14.playlistmaker.data.di.dataStoreModule
+import ru.mks14.playlistmaker.data.di.databaseModule
 import ru.mks14.playlistmaker.data.di.networkModule
 import ru.mks14.playlistmaker.data.di.repositoryModule
 import ru.mks14.playlistmaker.presentation.playlist.PlaylistCreateViewModel
@@ -18,19 +21,20 @@ class PlayListApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         startKoin {
+            androidContext(this@PlayListApplication)
             val viewModelModule = module {
                 viewModel { SearchViewModel(get(), get()) }
                 viewModel { PlaylistCreateViewModel(get()) }
-                viewModel { PlaylistsViewModel(get(), get()) }
+                viewModel { PlaylistsViewModel(get()) }
                 viewModel { (trackId: Long) ->
                     TrackDetailViewModel(trackId, get(), get()) }
-                viewModel { AppSettingsViewModel() }
+                viewModel { AppSettingsViewModel(get()) }
                 viewModel { (playlistId: Long) ->
                     PlaylistDetailViewModel(playlistId, get())
                 }
             }
 
-            modules(networkModule, repositoryModule, viewModelModule)
+            modules(networkModule, repositoryModule, dataStoreModule, databaseModule, viewModelModule)
         }
     }
 

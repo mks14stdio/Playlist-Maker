@@ -1,6 +1,7 @@
 package ru.mks14.playlistmaker.presentation.playlist
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -17,6 +18,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -51,14 +53,23 @@ fun PlaylistScreen(
     onPlaylistClick: (Playlist) -> Unit = {}
 ) {
     val playlistsViewModel: PlaylistsViewModel = koinViewModel()
-    val playlists by playlistsViewModel.playlists.collectAsStateWithLifecycle(initialValue = emptyList())
+    val state by playlistsViewModel.playlists.collectAsStateWithLifecycle()
 
-    PlaylistContent(
-        playlists = playlists,
-        onBack = onBack,
-        onNewPlaylist = onNewPlaylist,
-        onPlaylistClick = onPlaylistClick
-    )
+    when (val currentState = state) {
+        PlaylistScreenState.Loading -> {
+            Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator()
+            }
+        }
+        is PlaylistScreenState.Success -> {
+            PlaylistContent(
+                playlists = currentState.playlists,
+                onBack = onBack,
+                onNewPlaylist = onNewPlaylist,
+                onPlaylistClick = onPlaylistClick
+            )
+        }
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
