@@ -11,6 +11,10 @@
 
     <string name="remove_from_favorites">Track \"%s\" removed from favorites</string>
 
+    <string name="dialog_delete_track_title">Убрать трек?</string>
+    <string name="dialog_delete_track_message">Вы действительно хотите убрать «%1$s» из этого плейлиста?</string>
+    <string name="dialog_delete_track_confirm">Убрать</string>
+    <string name="dialog_delete_track_cancel">Отмена</string>
 
     <string name="dark_mode">Темная тема</string>
     <string name="share_this_app">Поделиться приложением</string>

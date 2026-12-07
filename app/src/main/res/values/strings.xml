@@ -21,6 +21,11 @@
 
     <string name="remove_from_favorites">Track \"%s\" removed from favorites</string>
 
+    <string name="dialog_delete_track_title">Remove track?</string>
+    <string name="dialog_delete_track_message">Are you sure you want to remove \"%1$s\" from this playlist?</string>
+    <string name="dialog_delete_track_confirm">Remove</string>
+    <string name="dialog_delete_track_cancel">Cancel</string>
+
 
     <string name="add_playlist">New Playlist</string>
     <string name="new_playlist_name">Name*</string>

@@ -4,7 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -20,6 +19,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -27,6 +27,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -36,6 +37,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -46,37 +48,65 @@ import org.koin.core.parameter.parametersOf
 import ru.mks14.playlistmaker.R
 import ru.mks14.playlistmaker.domain.model.Playlist
 import ru.mks14.playlistmaker.domain.model.Track
+import ru.mks14.playlistmaker.ui.components.TrackListItem
 import ru.mks14.playlistmaker.ui.theme.PlaylistTheme
 
 @Composable
 fun PlaylistDetailScreen(
-    playlistId: Long,
-    onBack: () -> Unit = {},
-    onTrackClick: (Track) -> Unit = {}
+    playlistId: Long, onBack: () -> Unit = {}, onTrackClick: (Track) -> Unit = {}
 ) {
     val viewModel: PlaylistDetailViewModel = koinViewModel(
-        parameters = { parametersOf(playlistId) }
-    )
+        parameters = { parametersOf(playlistId) })
     val state by viewModel.playlist.collectAsStateWithLifecycle()
+    val currentTrackOnDelete by viewModel.currentTrack.collectAsStateWithLifecycle(null)
+
+    currentTrackOnDelete?.let {
+        AlertDialog(title = {
+            Text(stringResource(R.string.dialog_delete_track_title))
+        }, text = {
+            Text(text = stringResource(R.string.dialog_delete_track_message, it.trackName))
+        }, onDismissRequest = viewModel::onDismissDeleteDialog, confirmButton = {
+            TextButton(
+                onClick = viewModel::onConfirmDeleteTrack
+            ) {
+                Text(stringResource(R.string.dialog_delete_track_confirm))
+            }
+        }, dismissButton = {
+            TextButton(
+                onClick = viewModel::onDismissDeleteDialog
+            ) {
+                Text(stringResource(R.string.dialog_delete_track_cancel))
+            }
+        })
+
+    }
+
     when (val currentState = state) {
         DetailScreenState.Loading -> {
-            Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background), contentAlignment = Alignment.Center) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(MaterialTheme.colorScheme.background),
+                contentAlignment = Alignment.Center
+            ) {
                 CircularProgressIndicator()
             }
         }
+
         DetailScreenState.NotFound -> {
             Box(
-                modifier = Modifier.fillMaxSize(),
-                contentAlignment = Alignment.Center
+                modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center
             ) {
                 Text("Не найдено!")
             }
         }
+
         is DetailScreenState.Success -> {
             PlaylistDetailContent(
                 playlist = currentState.playlist,
                 onBack = onBack,
-                onTrackClick = onTrackClick
+                onTrackClick = onTrackClick,
+                onTrackLongClick = viewModel::onDeleteTrackClick
             )
         }
     }
@@ -87,31 +117,28 @@ fun PlaylistDetailScreen(
 fun PlaylistDetailContent(
     playlist: Playlist,
     onBack: () -> Unit = {},
-    onTrackClick: (Track) -> Unit = {}
+    onTrackClick: (Track) -> Unit = {},
+    onTrackLongClick: (Track) -> Unit = {},
 ) {
     val totalMinutes = calculateTotalMinutes(playlist.tracks)
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = {},
-                navigationIcon = {
-                    Box(
-                        modifier = Modifier
-                            .size(48.dp)
-                            .clip(CircleShape)
-                            .clickable(onClick = onBack),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            painterResource(R.drawable.ic_chevron_left),
-                            contentDescription = "Назад"
-                        )
-                    }
+            TopAppBar(title = {}, navigationIcon = {
+                Box(
+                    modifier = Modifier
+                        .size(48.dp)
+                        .clip(CircleShape)
+                        .clickable(onClick = onBack),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        painterResource(R.drawable.ic_chevron_left),
+                        contentDescription = "Назад"
+                    )
                 }
-            )
-        }
-    ) { innerPadding ->
+            })
+        }) { innerPadding ->
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -175,17 +202,17 @@ fun PlaylistDetailContent(
                     ) {
                         IconButton(onClick = {}) {
                             Icon(
-                                imageVector = Icons.Default.MoreVert,
-                                contentDescription = "Меню"
+                                imageVector = Icons.Default.MoreVert, contentDescription = "Меню"
                             )
                         }
                     }
                 }
 
                 items(playlist.tracks) { track ->
-                    PlaylistTrackItem(
+                    TrackListItem(
                         track = track,
-                        onClick = { onTrackClick(track) }
+                        onTrackClick = { onTrackClick(track) },
+                        onLongTrackClick = onTrackLongClick
                     )
                 }
             }
@@ -193,55 +220,55 @@ fun PlaylistDetailContent(
     }
 }
 
-@Composable
-private fun PlaylistTrackItem(
-    track: Track,
-    onClick: () -> Unit
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .padding(vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        AsyncImage(
-            model = track.image ?: track.highImage,
-            placeholder = painterResource(R.drawable.ic_music),
-            error = painterResource(R.drawable.ic_music),
-            contentDescription = null,
-            modifier = Modifier
-                .size(48.dp)
-                .background(Color.White)
-                .clip(RoundedCornerShape(8.dp)),
-            contentScale = ContentScale.Crop
-        )
-        Column(
-            modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.Center
-        ) {
-            Text(
-                text = track.trackName,
-                style = MaterialTheme.typography.bodyLarge,
-                maxLines = 1,
-                fontWeight = FontWeight.Medium
-            )
-            Spacer(modifier = Modifier.height(2.dp))
-            Text(
-                text = "${track.artistName} • ${track.trackTime}",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.secondary,
-                maxLines = 1
-            )
-        }
-        Icon(
-            painter = painterResource(R.drawable.ic_chevron_right),
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.secondary
-        )
-    }
-}
+//@Composable
+//private fun PlaylistTrackItem(
+//    track: Track,
+//    onClick: () -> Unit
+//) {
+//    Row(
+//        modifier = Modifier
+//            .fillMaxWidth()
+//            .clickable(onClick = onClick)
+//            .padding(vertical = 8.dp),
+//        verticalAlignment = Alignment.CenterVertically,
+//        horizontalArrangement = Arrangement.spacedBy(12.dp)
+//    ) {
+//        AsyncImage(
+//            model = track.image ?: track.highImage,
+//            placeholder = painterResource(R.drawable.ic_music),
+//            error = painterResource(R.drawable.ic_music),
+//            contentDescription = null,
+//            modifier = Modifier
+//                .size(48.dp)
+//                .background(Color.White)
+//                .clip(RoundedCornerShape(8.dp)),
+//            contentScale = ContentScale.Crop
+//        )
+//        Column(
+//            modifier = Modifier.weight(1f),
+//            verticalArrangement = Arrangement.Center
+//        ) {
+//            Text(
+//                text = track.trackName,
+//                style = MaterialTheme.typography.bodyLarge,
+//                maxLines = 1,
+//                fontWeight = FontWeight.Medium
+//            )
+//            Spacer(modifier = Modifier.height(2.dp))
+//            Text(
+//                text = "${track.artistName} • ${track.trackTime}",
+//                style = MaterialTheme.typography.bodySmall,
+//                color = MaterialTheme.colorScheme.secondary,
+//                maxLines = 1
+//            )
+//        }
+//        Icon(
+//            painter = painterResource(R.drawable.ic_chevron_right),
+//            contentDescription = null,
+//            tint = MaterialTheme.colorScheme.secondary
+//        )
+//    }
+//}
 
 private fun calculateTotalMinutes(tracks: List<Track>): Int {
     val totalSeconds = tracks.sumOf { track ->
@@ -279,8 +306,7 @@ private fun PlaylistDetailPreview() {
                     )
                 )
             }
-        }
-    )
+        })
 
     PlaylistTheme(darkTheme = false) {
         PlaylistDetailContent(playlist = playlist)

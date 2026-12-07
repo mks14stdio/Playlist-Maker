@@ -34,7 +34,7 @@ class PlayListApplication : Application() {
                     FavoriteViewModel(get())
                 }
                 viewModel { (playlistId: Long) ->
-                    PlaylistDetailViewModel(playlistId, get())
+                    PlaylistDetailViewModel(playlistId, get(), get())
                 }
             }
 
