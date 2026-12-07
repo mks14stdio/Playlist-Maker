@@ -20,5 +20,6 @@
     <string name="сonnection_problems">Проблемы со связью</string>
     <string name="no_tracks_found">Ничего не нашлось</string>
     <string name="media_is_empty">Ваша медиатека пуста</string>
+    <string name="playlist_cover">Обложка</string>
 
 </resources>

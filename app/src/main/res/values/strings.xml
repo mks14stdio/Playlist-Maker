@@ -28,5 +28,6 @@
 
     <string name="arrow_forward" translatable="false">Arrow Forward</string>
     <string name="media_is_empty">Your media library is empty</string>
+    <string name="playlist_cover">Cover</string>
 
 </resources>
