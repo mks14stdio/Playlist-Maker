@@ -102,6 +102,10 @@ fun PlaylistHost(
             )
         }
 
+        composable<Screens.Favorite> {
+
+        }
+
         composable<Screens.Search> {
             SearchScreen(
                 onDetailScreen = { track ->

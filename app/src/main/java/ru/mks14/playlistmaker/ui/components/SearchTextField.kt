@@ -67,7 +67,7 @@ fun SearchTextField(
         SearchInputRow(query = query, onValueChange = onValueChange, onSearch = onSearch, onClear = onClear, onFocusChanged = { focused ->
             isFocused = focused
         })
-        AnimatedVisibility(isFocused && history.isNotEmpty() && query.isNotBlank()) {
+        AnimatedVisibility(isFocused && history.isNotEmpty() && query.isBlank()) {
             HorizontalDivider(
                 modifier = Modifier.padding(horizontal = 8.dp),
                 color = AppTheme.colorScheme.onSearch
@@ -102,7 +102,7 @@ private fun HistoryRequests(
                     modifier = Modifier.size(16.dp)
                 )
                 Spacer(modifier = Modifier.width(6.dp))
-                Text(text = historyList[index])
+                Text(text = historyList[index], color = Color.Black)
             }
         }
     }
@@ -112,7 +112,7 @@ private fun HistoryRequests(
 private fun SearchInputRow(query: String, onValueChange: (String) -> Unit, onSearch: () -> Unit, onClear: () -> Unit, onFocusChanged: (Boolean) -> Unit) {
     BasicTextField(
         cursorBrush = SolidColor(Color.Blue),
-        modifier = Modifier.fillMaxWidth().onFocusChanged { focusState ->
+        modifier = Modifier.fillMaxWidth().heightIn(min = 36.dp).onFocusChanged { focusState ->
             onFocusChanged(focusState.isFocused)
         },
         value = query,
@@ -196,7 +196,7 @@ private fun SearchTextFieldWithoutHistoryPreview() {
 private fun SearchTextFieldWithHistoryPreview() {
     MaterialTheme {
         SearchTextField(
-            query = "Hello World",
+            query = "",
             onValueChange = {},
             onClear = {},
             onSearch = {},

@@ -41,14 +41,12 @@ class SearchViewModel(
 
     private val _searchScreenState = MutableStateFlow<SearchState>(SearchState.Initial)
     val searchScreenState = _searchScreenState.asStateFlow()
-    val history: StateFlow<List<String>> = historyRepository.getHistory().filter {
-        history ->
-        history.contains(_query.value)
-    }.stateIn(
-        scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(5_000),
-        initialValue = emptyList()
-    )
+    val history: StateFlow<List<String>> = historyRepository.getHistory()
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = emptyList()
+        )
 
     init {
         viewModelScope.launch {

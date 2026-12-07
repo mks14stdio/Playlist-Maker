@@ -57,21 +57,31 @@ fun PlaylistDetailScreen(
     val viewModel: PlaylistDetailViewModel = koinViewModel(
         parameters = { parametersOf(playlistId) }
     )
-    val playlist by viewModel.playlist.collectAsStateWithLifecycle()
-
-    if (playlist == null) {
-        Box(
-            modifier = Modifier.fillMaxSize(),
-            contentAlignment = Alignment.Center
-        ) {
-            CircularProgressIndicator()
+    val state by viewModel.playlist.collectAsStateWithLifecycle()
+    when (val currentState = state) {
+        DetailScreenState.Loading -> {
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center
+            ) {
+                CircularProgressIndicator()
+            }
         }
-    } else {
-        PlaylistDetailContent(
-            playlist = playlist!!,
-            onBack = onBack,
-            onTrackClick = onTrackClick
-        )
+        DetailScreenState.NotFound -> {
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center
+            ) {
+                Text("Не найдено!")
+            }
+        }
+        is DetailScreenState.Success -> {
+            PlaylistDetailContent(
+                playlist = currentState.playlist,
+                onBack = onBack,
+                onTrackClick = onTrackClick
+            )
+        }
     }
 }
 
