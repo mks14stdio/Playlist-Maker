@@ -7,5 +7,4 @@ import ru.mks14.playlistmaker.data.network.dto.TracksSearchResponse
 interface NetworkClient {
     suspend fun searchTracks(dto: TracksSearchRequest) : TracksSearchResponse
     suspend fun lookUp(dto: TrackRequest) : TracksSearchResponse
-
 }
