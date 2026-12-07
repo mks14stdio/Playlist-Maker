@@ -27,7 +27,7 @@ sealed class SearchState {
     object Searching : SearchState()
     data class Success(val foundList: List<Track>) : SearchState()
     data class EmptyResult(val query: String) : SearchState()
-    data class Fail(val error: String) : SearchState()
+    object Fail : SearchState()
 }
 
 class SearchViewModel(
@@ -75,8 +75,8 @@ class SearchViewModel(
                 } else {
                     _searchScreenState.update { SearchState.EmptyResult(query) }
                 }
-            } catch (e: IOException) {
-                _searchScreenState.update { SearchState.Fail("${e.message}") }
+            } catch (_: IOException) {
+                _searchScreenState.update { SearchState.Fail }
 
             }
         }
