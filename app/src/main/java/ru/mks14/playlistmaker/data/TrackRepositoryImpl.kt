@@ -3,6 +3,7 @@ package ru.mks14.playlistmaker.data
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
 import ru.mks14.playlistmaker.data.network.dto.TrackRequest
 import ru.mks14.playlistmaker.data.network.dto.TracksSearchRequest
 import ru.mks14.playlistmaker.data.network.dto.toDomain
@@ -27,6 +28,12 @@ class TrackRepositoryImpl(
             it.toDomain()
         }
         return tracks
+    }
+
+    override fun getFavoriteTrack(): Flow<List<Track>> = trackDao.getFavoriteTrack().map {
+        it.map { track ->
+            track.toDomain()
+        }
     }
 
     override fun getTrackById(id: Long): Flow<Track?> = flow {

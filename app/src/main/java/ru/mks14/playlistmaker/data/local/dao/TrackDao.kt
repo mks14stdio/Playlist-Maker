@@ -18,7 +18,7 @@ interface TrackDao {
     suspend fun update(track: TrackEntity)
 
     @Query("SELECT * FROM tracks WHERE favorite IS 1")
-    fun getFavoriteTrack() : Flow<TrackEntity>
+    fun getFavoriteTrack() : Flow<List<TrackEntity>>
 
     @Query("SELECT * FROM tracks WHERE id = :id")
     suspend fun getTrack(id: Long) : TrackEntity?
