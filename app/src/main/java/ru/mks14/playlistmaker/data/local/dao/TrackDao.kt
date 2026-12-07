@@ -1,6 +1,7 @@
 package ru.mks14.playlistmaker.data.local.dao
 
 import androidx.room.Dao
+import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
@@ -16,6 +17,9 @@ interface TrackDao {
 
     @Update
     suspend fun update(track: TrackEntity)
+
+    @Delete
+    suspend fun deleteTrack(track: TrackEntity)
 
     @Query("SELECT * FROM tracks WHERE favorite IS 1")
     fun getFavoriteTrack() : Flow<List<TrackEntity>>

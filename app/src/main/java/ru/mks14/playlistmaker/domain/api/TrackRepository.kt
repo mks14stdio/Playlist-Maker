@@ -7,6 +7,9 @@ import ru.mks14.playlistmaker.domain.model.Track
 interface TrackRepository {
     suspend fun searchTracks(expression: String): List<Track>
 
+
+    suspend fun deleteTrack(track: Track)
+
     fun getFavoriteTrack(): Flow<List<Track>>
     fun getTrackById(id: Long): Flow<Track?>
 

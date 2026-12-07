@@ -30,6 +30,10 @@ class TrackRepositoryImpl(
         return tracks
     }
 
+    override suspend fun deleteTrack(track: Track) {
+        trackDao.deleteTrack(track.toEntity())
+    }
+
     override fun getFavoriteTrack(): Flow<List<Track>> = trackDao.getFavoriteTrack().map {
         it.map { track ->
             track.toDomain()
