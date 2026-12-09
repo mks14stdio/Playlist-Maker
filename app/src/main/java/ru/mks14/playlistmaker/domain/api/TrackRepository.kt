@@ -1,7 +1,6 @@
 package ru.mks14.playlistmaker.domain.api
 
 import kotlinx.coroutines.flow.Flow
-import ru.mks14.playlistmaker.domain.model.Playlist
 import ru.mks14.playlistmaker.domain.model.Track
 
 

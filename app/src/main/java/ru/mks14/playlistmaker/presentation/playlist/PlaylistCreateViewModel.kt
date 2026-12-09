@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.core.net.toUri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -91,6 +92,8 @@ class PlaylistCreateViewModel(
                     coverImageUri = currentDraft.coverImageUri
                 )
                 _event.emit(PlaylistCreateEvent.Success)
+            } catch (e: CancellationException) {
+                throw e
             } catch (_: Exception) {
                 _event.emit(PlaylistCreateEvent.Fail)
             } finally {
