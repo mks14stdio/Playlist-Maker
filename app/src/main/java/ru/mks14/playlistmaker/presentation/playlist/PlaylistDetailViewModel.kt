@@ -2,6 +2,7 @@ package ru.mks14.playlistmaker.presentation.playlist
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -34,9 +35,9 @@ class PlaylistDetailViewModel(
             } ?: DetailScreenState.NotFound
         }
         .stateIn(
-        scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(5_000),
-        initialValue = DetailScreenState.Loading
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = DetailScreenState.Loading
         )
 
     private val _currentTrack = MutableStateFlow<Track?>(null)
@@ -58,8 +59,14 @@ class PlaylistDetailViewModel(
 
         viewModelScope.launch {
             try {
-                trackRepository.deleteTrack(track)
-            } catch (_: Exception) { }
+                trackRepository.deleteTrackFromPlaylist(
+                    track.id,
+                    (playlist.value as DetailScreenState.Success).playlist.id
+                )
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+            }
         }
     }
 

@@ -6,6 +6,7 @@ import ru.mks14.playlistmaker.data.PlaylistsRepositoryImpl
 import ru.mks14.playlistmaker.data.SearchHistoryRepositoryImpl
 import ru.mks14.playlistmaker.data.SettingsRepositoryImpl
 import ru.mks14.playlistmaker.data.TrackRepositoryImpl
+import ru.mks14.playlistmaker.data.local.AppDataBase
 import ru.mks14.playlistmaker.domain.api.PlaylistsRepository
 import ru.mks14.playlistmaker.domain.api.SearchHistoryRepository
 import ru.mks14.playlistmaker.domain.api.SettingsRepository
@@ -26,6 +27,6 @@ val repositoryModule = module {
     }
 
     single<TrackRepository> {
-        TrackRepositoryImpl(get(), get(), get())
+        TrackRepositoryImpl(get<AppDataBase>(), get(),get(), get())
     }
 }

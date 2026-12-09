@@ -1,5 +1,7 @@
 package ru.mks14.playlistmaker.data
 
+import androidx.room.RoomDatabase
+import androidx.room.withTransaction
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
@@ -18,6 +20,7 @@ import ru.mks14.playlistmaker.domain.model.Track
 
 
 class TrackRepositoryImpl(
+    private val db: RoomDatabase,
     private val trackDao: TrackDao,
     private val playlistDao: PlaylistDao,
     private val networkClient: NetworkClient
@@ -32,6 +35,19 @@ class TrackRepositoryImpl(
 
     override suspend fun deleteTrack(track: Track) {
         trackDao.deleteTrack(track.toEntity())
+    }
+
+    override suspend fun deleteTrackFromPlaylist(trackId: Long, playlistId: Long) {
+        val ref = playlistDao.getPlaylistTrackRef(playlistId = playlistId, trackId = trackId) ?: return
+        playlistDao.deletePlaylistTrackRef(ref)
+
+        val count = playlistDao.countTrackRef(trackId)
+        if (count <= 0) {
+            val track = trackDao.getTrack(trackId) ?: return
+            if (!track.favorite) {
+                trackDao.deleteTrack(track)
+            }
+        }
     }
 
     override fun getFavoriteTrack(): Flow<List<Track>> = trackDao.getFavoriteTrack().map {
@@ -54,7 +70,9 @@ class TrackRepositoryImpl(
                 } else {
                     emit(null)
                 }
-            } catch (e: CancellationException) { throw e } catch (e: Exception) {
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
                 emit(null)
             }
         }
@@ -66,10 +84,12 @@ class TrackRepositoryImpl(
     }
 
     override suspend fun insertTrackToPlaylist(track: Track, playlistId: Long) {
-        trackDao.insert(track.toEntity())
-        playlistDao.insertTrackIntoPlaylist(
-            PlaylistSongCrossRef(playlistId = playlistId, trackId = track.id)
-        )
+        db.withTransaction {
+            trackDao.insert(track.toEntity())
+            playlistDao.insertTrackIntoPlaylist(
+                PlaylistSongCrossRef(playlistId = playlistId, trackId = track.id)
+            )
+        }
     }
 
 }
