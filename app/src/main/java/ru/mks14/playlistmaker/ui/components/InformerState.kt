@@ -18,7 +18,8 @@ import androidx.compose.ui.unit.sp
 
 @Composable
 fun InformerState(
-    titleText: String, emoji: Painter, modifier: Modifier = Modifier, subtitleText: String? = null
+    titleText: String, emoji: Painter, modifier: Modifier = Modifier, subtitleText: String? = null,
+    block: @Composable () -> Unit = {}
 ) {
     Column(
         modifier = modifier
@@ -39,5 +40,7 @@ fun InformerState(
                 text = it, fontSize = 14.sp, color = MaterialTheme.colorScheme.onBackground, textAlign = TextAlign.Center
             )
         }
+        Spacer(modifier = Modifier.height(8.dp))
+        block()
     }
 }

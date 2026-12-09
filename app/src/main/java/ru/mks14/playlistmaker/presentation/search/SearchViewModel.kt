@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.koin.core.qualifier._q
 import ru.mks14.playlistmaker.domain.api.SearchHistoryRepository
 import ru.mks14.playlistmaker.domain.api.TrackRepository
 import ru.mks14.playlistmaker.domain.model.Track
@@ -62,7 +63,16 @@ class SearchViewModel(
         }
     }
 
+    fun search() {
+        viewModelScope.launch(Dispatchers.IO) {
+            if (_query.value.isNotBlank())
+                performTracks(_query.value)
+        }
+    }
+
     suspend fun performTracks(query: String) {
+        if (_searchScreenState.value is SearchState.Searching) return
+
         withContext(Dispatchers.IO) {
             _searchScreenState.update { SearchState.Searching }
             try {

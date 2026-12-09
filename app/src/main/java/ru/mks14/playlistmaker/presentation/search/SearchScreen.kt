@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -62,7 +63,7 @@ fun SearchScreen(
 
     SearchContent(query, history, screenState, { text -> searchViewModel.updateQuery(text) }, {
         searchViewModel.clearSearch()
-    }, onSearch = {}, onDetailScreen, onBack)
+    }, onSearch = searchViewModel::search, onDetailScreen, onBack)
 }
 
 @Composable
@@ -90,7 +91,8 @@ private fun SearchContent(
                 Column {
                     Spacer(Modifier.height(36.dp + 16.dp))
                     SearchResults(
-                        screenState = state, onTrackClick = onDetailScreen
+                        screenState = state, onTrackClick = onDetailScreen,
+                        onSearch = onSearch
                     )
                 }
                 SearchTextField(
@@ -139,7 +141,7 @@ private fun SearchScreenTopBar(onBack: () -> Unit) {
 
 @Composable
 private fun SearchResults(
-    screenState: SearchState, modifier: Modifier = Modifier, onTrackClick: (Long) -> Unit
+    screenState: SearchState, modifier: Modifier = Modifier, onSearch: () -> Unit, onTrackClick: (Long) -> Unit
 ) {
     when (screenState) {
         is SearchState.Initial -> {
@@ -172,7 +174,12 @@ private fun SearchResults(
             InformerState(
                 emoji = painterResource(R.drawable.ic_emoji_mask),
                 titleText = stringResource(R.string.no_tracks_found)
-            )
+            ) {
+                Button(onClick = onSearch) {
+                    Text(stringResource(R.string.reload))
+                }
+            }
+
         }
 
         is SearchState.Fail -> {
@@ -180,7 +187,11 @@ private fun SearchResults(
                 emoji = painterResource(R.drawable.ic_wifi_mask),
                 titleText = stringResource(R.string.сonnection_problems),
                 subtitleText = stringResource(R.string.check_connection)
-            )
+            ){
+                Button(onClick = onSearch) {
+                    Text(stringResource(R.string.reload))
+                }
+            }
         }
     }
 }
@@ -204,3 +215,5 @@ private fun SearchScreenPreview(@PreviewParameter(SettingsDarkModeParams::class)
         SearchContent("Query", emptyList(), SearchState.Success(tracks), {}, {}, {}, {}, {})
     }
 }
+
+

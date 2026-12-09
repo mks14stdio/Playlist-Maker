@@ -47,5 +47,6 @@
     <string name="playlist_track_info">%1$d minutes • %2$d tracks</string>
     <string name="add_cover">Add cover</string>
     <string name="create">Create</string>
+    <string name="reload">Reload</string>
 
 </resources>

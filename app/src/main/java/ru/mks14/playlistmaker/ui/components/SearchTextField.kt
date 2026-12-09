@@ -64,9 +64,14 @@ fun SearchTextField(
             .background(AppTheme.colorScheme.searchBackground),
         verticalArrangement = Arrangement.Center
     ) {
-        SearchInputRow(query = query, onValueChange = onValueChange, onSearch = onSearch, onClear = onClear, onFocusChanged = { focused ->
-            isFocused = focused
-        })
+        SearchInputRow(
+            query = query,
+            onValueChange = onValueChange,
+            onSearch = onSearch,
+            onClear = onClear,
+            onFocusChanged = { focused ->
+                isFocused = focused
+            })
         AnimatedVisibility(isFocused && history.isNotEmpty() && query.isBlank()) {
             HorizontalDivider(
                 modifier = Modifier.padding(horizontal = 8.dp),
@@ -109,12 +114,21 @@ private fun HistoryRequests(
 }
 
 @Composable
-private fun SearchInputRow(query: String, onValueChange: (String) -> Unit, onSearch: () -> Unit, onClear: () -> Unit, onFocusChanged: (Boolean) -> Unit) {
+private fun SearchInputRow(
+    query: String,
+    onValueChange: (String) -> Unit,
+    onSearch: () -> Unit,
+    onClear: () -> Unit,
+    onFocusChanged: (Boolean) -> Unit
+) {
     BasicTextField(
         cursorBrush = SolidColor(Color.Blue),
-        modifier = Modifier.fillMaxWidth().heightIn(min = 36.dp).onFocusChanged { focusState ->
-            onFocusChanged(focusState.isFocused)
-        },
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 36.dp)
+            .onFocusChanged { focusState ->
+                onFocusChanged(focusState.isFocused)
+            },
         value = query,
         textStyle = MaterialTheme.typography.bodyLarge,
         singleLine = true,
