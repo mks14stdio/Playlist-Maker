@@ -39,5 +39,6 @@
     <string name="add_cover">Добавить обложку</string>
     <string name="create">Создать</string>
     <string name="reload">Повторить попытку</string>
+    <string name="unknown_error">Произошла неизвестная ошибка</string>
 
 </resources>

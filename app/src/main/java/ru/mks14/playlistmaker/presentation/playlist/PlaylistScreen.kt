@@ -44,6 +44,7 @@ import org.koin.compose.viewmodel.koinViewModel
 import ru.mks14.playlistmaker.R
 import ru.mks14.playlistmaker.domain.model.Playlist
 import ru.mks14.playlistmaker.domain.model.Track
+import ru.mks14.playlistmaker.ui.components.InformerState
 import ru.mks14.playlistmaker.ui.theme.PlaylistTheme
 
 
@@ -71,6 +72,14 @@ fun PlaylistScreen(
                 onNewPlaylist = onNewPlaylist,
                 onPlaylistClick = onPlaylistClick
             )
+        }
+
+        PlaylistScreenState.Fail -> {
+            Box(modifier = Modifier
+                .fillMaxSize()
+                .background(MaterialTheme.colorScheme.background), contentAlignment = Alignment.Center) {
+                InformerState(stringResource(R.string.unknown_error), painterResource(R.drawable.ic_emoji_mask))
+            }
         }
     }
 }

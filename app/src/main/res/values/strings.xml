@@ -48,5 +48,6 @@
     <string name="add_cover">Add cover</string>
     <string name="create">Create</string>
     <string name="reload">Reload</string>
+    <string name="unknown_error">An unknown error occurred</string>
 
 </resources>
