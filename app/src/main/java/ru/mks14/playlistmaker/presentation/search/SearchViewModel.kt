@@ -15,11 +15,10 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import org.koin.core.qualifier._q
 import ru.mks14.playlistmaker.domain.api.SearchHistoryRepository
 import ru.mks14.playlistmaker.domain.api.TrackRepository
 import ru.mks14.playlistmaker.domain.model.Track
-import java.io.IOException
+import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Duration.Companion.milliseconds
 
 sealed class SearchState {
@@ -33,8 +32,7 @@ sealed class SearchState {
 class SearchViewModel(
     private val trackRepository: TrackRepository,
     private val historyRepository: SearchHistoryRepository
-) : ViewModel()
-{
+) : ViewModel() {
 
     private val _query = MutableStateFlow("")
     val query = _query.asStateFlow()
@@ -84,9 +82,10 @@ class SearchViewModel(
                 } else {
                     _searchScreenState.update { SearchState.EmptyResult(query) }
                 }
-            } catch (_: IOException) {
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
                 _searchScreenState.update { SearchState.Fail }
-
             }
         }
     }
