@@ -1,14 +1,10 @@
 package ru.mks14.playlistmaker.presentation.search
 
-import android.content.Context
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -29,27 +25,21 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import coil3.compose.AsyncImage
 import org.koin.compose.viewmodel.koinViewModel
 import ru.mks14.playlistmaker.R
 import ru.mks14.playlistmaker.domain.model.Track
+import ru.mks14.playlistmaker.ui.components.InformerState
 import ru.mks14.playlistmaker.ui.components.SearchTextField
+import ru.mks14.playlistmaker.ui.components.TrackListItem
 import ru.mks14.playlistmaker.ui.theme.PlaylistTheme
-
-fun SearchState.EmptyResult.toUIError(context: Context) = context.getString(R.string.search_error_message, query)
 
 @Composable
 fun SearchScreen(
@@ -70,7 +60,7 @@ fun SearchScreen(
     }
 
 
-    SearchContent(query, history, screenState,{ text -> searchViewModel.updateQuery(text) }, {
+    SearchContent(query, history, screenState, { text -> searchViewModel.updateQuery(text) }, {
         searchViewModel.clearSearch()
     }, onSearch = {}, onDetailScreen, onBack)
 }
@@ -95,13 +85,12 @@ private fun SearchContent(
                 .fillMaxSize()
                 .padding(iPadding)
         ) {
-            Box() {
+            Box {
 
                 Column {
                     Spacer(Modifier.height(36.dp + 16.dp))
                     SearchResults(
-                        screenState = state,
-                        onTrackClick = onDetailScreen
+                        screenState = state, onTrackClick = onDetailScreen
                     )
                 }
                 SearchTextField(
@@ -121,7 +110,6 @@ private fun SearchContent(
 
     }
 }
-
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -168,26 +156,29 @@ private fun SearchResults(
 
         is SearchState.Success -> {
             val tracks = screenState.foundList
-            if (tracks.isEmpty()) {
-                InformerState(stringResource(R.string.no_tracks_found))
-            } else {
-                LazyColumn {
-                    items(tracks, key = { it.id }) { track ->
-                        TrackListItem(
-                            track = track, onTrackClick = { onTrackClick(track.id) })
-                    }
+            LazyColumn {
+                items(tracks, key = { it.id }) { track ->
+                    TrackListItem(
+                        track = track,
+                        onTrackClick = { onTrackClick(track.id) },
+                        modifier = Modifier.padding(horizontal = 14.dp)
+                    )
                 }
+
             }
         }
+
         is SearchState.EmptyResult -> {
             InformerState(
-                titleText = screenState.toUIError(LocalContext.current),
+                emoji = painterResource(R.drawable.ic_emoji_mask),
+                titleText = stringResource(R.string.no_tracks_found)
             )
         }
 
         is SearchState.Fail -> {
             InformerState(
-                titleText = screenState.error,
+                emoji = painterResource(R.drawable.ic_wifi_mask),
+                titleText = stringResource(R.string.сonnection_problems),
                 subtitleText = stringResource(R.string.check_connection)
             )
         }
@@ -195,94 +186,13 @@ private fun SearchResults(
 }
 
 
-@Composable
-private fun InformerState(
-    titleText: String, modifier: Modifier = Modifier, subtitleText: String? = null,
-) {
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
-        Text(
-            text = titleText, fontSize = 18.sp, color = Color.Black, textAlign = TextAlign.Center
-        )
-
-        subtitleText?.let {
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                text = it, fontSize = 14.sp, color = Color.Gray, textAlign = TextAlign.Center
-            )
-        }
-    }
-}
-
-
-@Composable
-fun TrackListItem(track: Track, onTrackClick: (Track) -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = {
-                onTrackClick(track)
-            })
-            .padding(horizontal = 14.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        AsyncImage(
-            modifier = Modifier.size(45.dp),
-            model = track.image,
-            placeholder = painterResource(R.drawable.ic_music),
-            contentDescription = "Track ${track.trackName}",
-            error = painterResource(R.drawable.ic_music)
-        )
-        Column(
-            modifier = Modifier.weight(1f),
-            horizontalAlignment = Alignment.Start
-        ) {
-            Text(
-                text = track.trackName,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                style = MaterialTheme.typography.bodyLarge
-            )
-            Row {
-                Text(
-                    text = track.artistName,
-                    color = MaterialTheme.colorScheme.secondary,
-                    style = MaterialTheme.typography.bodySmall,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Text("●", style = MaterialTheme.typography.bodySmall,
-                    modifier = Modifier.size(13.dp),
-                    textAlign = TextAlign.Center,
-                    color = MaterialTheme.colorScheme.secondary)
-                Text(
-                    text = track.trackTime, color = MaterialTheme.colorScheme.secondary,
-                    style = MaterialTheme.typography.bodySmall,
-                )
-
-            }
-
-        }
-        Icon(painterResource(R.drawable.ic_chevron_right),
-            contentDescription = null,
-            modifier = Modifier.size(24.dp),
-            tint = MaterialTheme.colorScheme.secondary)
-    }
-}
-
 class SettingsDarkModeParams : PreviewParameterProvider<Boolean> {
     override val values = sequenceOf(false, true)
 }
 
 private val tracks = buildList {
     for (i in 1..10) {
-        add(Track(i.toLong(), "Track $i", "Artist $i", "6:00", null,null, false))
+        add(Track(i.toLong(), "Track $i", "Artist $i", "6:00", null, null, false))
     }
 }
 
@@ -291,8 +201,6 @@ private val tracks = buildList {
 @Composable
 private fun SearchScreenPreview(@PreviewParameter(SettingsDarkModeParams::class) isDark: Boolean) {
     PlaylistTheme(isDark) {
-        SearchContent(
-            "Query",  emptyList(), SearchState.Success(tracks), {},
-            {}, {}, {}, {})
+        SearchContent("Query", emptyList(), SearchState.Success(tracks), {}, {}, {}, {}, {})
     }
 }

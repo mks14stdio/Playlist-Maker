@@ -9,11 +9,34 @@
     <string name="new_playlist_name">Название*</string>
     <string name="new_playlist_description">Описание</string>
 
+    <string name="remove_from_favorites">Трек \"%s\" удалён из избранных</string>
+
+    <string name="dialog_delete_track_title">Убрать трек?</string>
+    <string name="dialog_delete_track_message">Вы действительно хотите убрать «%1$s» из этого плейлиста?</string>
+    <string name="dialog_delete_track_confirm">Убрать</string>
+    <string name="dialog_delete_track_cancel">Отмена</string>
+
     <string name="dark_mode">Темная тема</string>
     <string name="share_this_app">Поделиться приложением</string>
     <string name="app_support">Написать в поддержку</string>
     <string name="user_agreement">Пользовательское соглашение</string>
     <string name="check_connection">Загрузка не удалась. Проверьте подключение к интернету</string>
+    <string name="сonnection_problems">Проблемы со связью</string>
     <string name="no_tracks_found">Ничего не нашлось</string>
-    <string name="search_error_message">Ошибка при поиске: %1$s</string>
+    <string name="media_is_empty">Ваша медиатека пуста</string>
+    <string name="playlist_cover">Обложка</string>
+    <string name="add_to_playlist">Добавить в плейлист</string>
+
+    <string name="menu">Меню</string>
+    <string name="back">Назад</string>
+    <string name="track">Трек %1$s</string>
+    <string name="duration">Длительность</string>
+    <string name="share">Поделится</string>
+    <string name="new_playlist">Новый плейлист</string>
+    <string name="tracks_count">%1$d треков</string>
+    <string name="not_found">Не найдено!</string>
+    <string name="playlist_track_info">%1$d минут • %2$d треков</string>
+    <string name="add_cover">Добавить обложку</string>
+    <string name="create">Создать</string>
+
 </resources>

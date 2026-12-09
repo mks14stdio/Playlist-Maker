@@ -3,15 +3,16 @@ package ru.mks14.playlistmaker.data
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
-import ru.mks14.playlistmaker.data.network.dto.TrackRequest
-import ru.mks14.playlistmaker.data.network.dto.TracksSearchRequest
-import ru.mks14.playlistmaker.data.network.dto.toDomain
+import kotlinx.coroutines.flow.map
 import ru.mks14.playlistmaker.data.local.dao.PlaylistDao
 import ru.mks14.playlistmaker.data.local.dao.TrackDao
 import ru.mks14.playlistmaker.data.local.entity.PlaylistSongCrossRef
 import ru.mks14.playlistmaker.data.local.entity.toDomain
 import ru.mks14.playlistmaker.data.local.entity.toEntity
 import ru.mks14.playlistmaker.data.network.NetworkClient
+import ru.mks14.playlistmaker.data.network.dto.TrackRequest
+import ru.mks14.playlistmaker.data.network.dto.TracksSearchRequest
+import ru.mks14.playlistmaker.data.network.dto.toDomain
 import ru.mks14.playlistmaker.domain.api.TrackRepository
 import ru.mks14.playlistmaker.domain.model.Track
 
@@ -27,6 +28,16 @@ class TrackRepositoryImpl(
             it.toDomain()
         }
         return tracks
+    }
+
+    override suspend fun deleteTrack(track: Track) {
+        trackDao.deleteTrack(track.toEntity())
+    }
+
+    override fun getFavoriteTrack(): Flow<List<Track>> = trackDao.getFavoriteTrack().map {
+        it.map { track ->
+            track.toDomain()
+        }
     }
 
     override fun getTrackById(id: Long): Flow<Track?> = flow {

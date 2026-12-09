@@ -10,7 +10,6 @@ import androidx.compose.ui.text.font.FontWeight
 import ru.mks14.playlistmaker.R
 
 
-@OptIn(ExperimentalTextApi::class)
 val YSTextFont = FontFamily(
     Font(
         resId = R.font.ystext_upright_weight_vf,
