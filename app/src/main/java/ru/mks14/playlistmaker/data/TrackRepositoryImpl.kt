@@ -1,43 +1,95 @@
 package ru.mks14.playlistmaker.data
 
-import kotlinx.coroutines.delay
-import ru.mks14.playlistmaker.data.dto.TrackDTO
-import ru.mks14.playlistmaker.data.dto.TracksSearchRequest
-import ru.mks14.playlistmaker.data.dto.TracksSearchResponse
+import androidx.room.RoomDatabase
+import androidx.room.withTransaction
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
+import ru.mks14.playlistmaker.data.local.dao.PlaylistDao
+import ru.mks14.playlistmaker.data.local.dao.TrackDao
+import ru.mks14.playlistmaker.data.local.entity.PlaylistSongCrossRef
+import ru.mks14.playlistmaker.data.local.entity.toDomain
+import ru.mks14.playlistmaker.data.local.entity.toEntity
 import ru.mks14.playlistmaker.data.network.NetworkClient
+import ru.mks14.playlistmaker.data.network.dto.TrackRequest
+import ru.mks14.playlistmaker.data.network.dto.TracksSearchRequest
+import ru.mks14.playlistmaker.data.network.dto.toDomain
 import ru.mks14.playlistmaker.domain.api.TrackRepository
 import ru.mks14.playlistmaker.domain.model.Track
-import kotlin.time.Duration.Companion.seconds
+
 
 class TrackRepositoryImpl(
+    private val db: RoomDatabase,
+    private val trackDao: TrackDao,
+    private val playlistDao: PlaylistDao,
     private val networkClient: NetworkClient
 ) : TrackRepository {
 
-    val tracksDto = listOf<TrackDTO>(
-        TrackDTO(1, "Yesterday (Remastered 2009)", "The Beatles", 125000L),
-        TrackDTO(2, "Here Comes The Sun (Remastered...)", "The Beatles", 187000L),
-        TrackDTO(3, "No Reply", "The Beatles", 152000L),
-        TrackDTO(4, "Let It Be", "The Beatles", 243000L),
-        TrackDTO(5, "Girl", "The Beatles", 138000L),
-        TrackDTO(6, "Michelle", "The Beatles", 167000L),
-        TrackDTO(7, "Eleanor Rigby", "The Beatles", 198000L),
-        TrackDTO(8, "Come Together", "The Beatles", 259000L)
-    )
-
-
     override suspend fun searchTracks(expression: String): List<Track> {
-        delay(3.seconds)
+        val tracks = networkClient.searchTracks(TracksSearchRequest(expression)).results.map {
+            it.toDomain()
+        }
+        return tracks
+    }
 
-        return tracksDto.filter { track ->
-            track.trackName.contains(expression, ignoreCase = true) ||
-                    track.artistName.contains(expression, ignoreCase = true)
-        }.map { trackDTO ->
-            val seconds = trackDTO.trackTimeMillis / 1000
-            val minutes = seconds / 60
-            val trackTime = "%02d:%02d".format(minutes, seconds % 60)
-            Track(trackDTO.id, trackDTO.trackName, trackDTO.artistName, trackTime)
+    override suspend fun deleteTrack(track: Track) {
+        trackDao.deleteTrack(track.toEntity())
+    }
+
+    override suspend fun deleteTrackFromPlaylist(trackId: Long, playlistId: Long) {
+        val ref = playlistDao.getPlaylistTrackRef(playlistId = playlistId, trackId = trackId) ?: return
+        playlistDao.deletePlaylistTrackRef(ref)
+
+        val count = playlistDao.countTrackRef(trackId)
+        if (count <= 0) {
+            val track = trackDao.getTrack(trackId) ?: return
+            if (!track.favorite) {
+                trackDao.deleteTrack(track)
+            }
         }
     }
 
+    override fun getFavoriteTrack(): Flow<List<Track>> = trackDao.getFavoriteTrack().map {
+        it.map { track ->
+            track.toDomain()
+        }
+    }
+
+    override fun getTrackById(id: Long): Flow<Track?> = flow {
+        val localTrack = trackDao.getTrack(id)?.toDomain()
+        if (localTrack != null) {
+            emit(localTrack)
+        } else {
+            try {
+                val response = networkClient.lookUp(TrackRequest(id))
+                val remoteTrack = response.results.firstOrNull()?.toDomain()
+                if (remoteTrack != null) {
+                    trackDao.insert(remoteTrack.toEntity())
+                    emit(remoteTrack)
+                } else {
+                    emit(null)
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                emit(null)
+            }
+        }
+    }
+
+
+    override suspend fun updateTrackFavoriteStatus(track: Track, isFavorite: Boolean) {
+        trackDao.update(track.copy(favorite = isFavorite).toEntity())
+    }
+
+    override suspend fun insertTrackToPlaylist(track: Track, playlistId: Long) {
+        db.withTransaction {
+            trackDao.insert(track.toEntity())
+            playlistDao.insertTrackIntoPlaylist(
+                PlaylistSongCrossRef(playlistId = playlistId, trackId = track.id)
+            )
+        }
+    }
 
 }
