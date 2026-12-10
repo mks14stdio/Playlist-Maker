@@ -12,7 +12,7 @@ import ru.mks14.playlistmaker.data.local.entity.TrackEntity
 @Dao
 interface TrackDao {
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insert(track: TrackEntity)
 
     @Update

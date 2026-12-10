@@ -1,6 +1,7 @@
 package ru.mks14.playlistmaker.data.local.dao
 
 import androidx.room.Dao
+import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
@@ -25,8 +26,17 @@ interface PlaylistDao {
     @Query("DELETE FROM playlists WHERE id = :id;")
     suspend fun deleteById(id: Long)
 
-    @Insert
+    @Delete
+    suspend fun deletePlaylistTrackRef(playlistSongCrossRef: PlaylistSongCrossRef)
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertTrackIntoPlaylist(playlistSongCrossRef: PlaylistSongCrossRef)
+
+    @Query("SELECT * FROM playlist_track_cross_ref WHERE playlist_id = :playlistId AND track_id = :trackId")
+    suspend fun getPlaylistTrackRef(playlistId: Long, trackId: Long) : PlaylistSongCrossRef?
+
+    @Query("SELECT COUNT(*) FROM playlist_track_cross_ref WHERE track_id = :trackId")
+    suspend fun countTrackRef(trackId: Long) : Int
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(playlistEntity: PlaylistEntity)

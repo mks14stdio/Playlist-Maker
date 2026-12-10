@@ -226,56 +226,6 @@ fun PlaylistDetailContent(
     }
 }
 
-//@Composable
-//private fun PlaylistTrackItem(
-//    track: Track,
-//    onClick: () -> Unit
-//) {
-//    Row(
-//        modifier = Modifier
-//            .fillMaxWidth()
-//            .clickable(onClick = onClick)
-//            .padding(vertical = 8.dp),
-//        verticalAlignment = Alignment.CenterVertically,
-//        horizontalArrangement = Arrangement.spacedBy(12.dp)
-//    ) {
-//        AsyncImage(
-//            model = track.image ?: track.highImage,
-//            placeholder = painterResource(R.drawable.ic_music),
-//            error = painterResource(R.drawable.ic_music),
-//            contentDescription = null,
-//            modifier = Modifier
-//                .size(48.dp)
-//                .background(Color.White)
-//                .clip(RoundedCornerShape(8.dp)),
-//            contentScale = ContentScale.Crop
-//        )
-//        Column(
-//            modifier = Modifier.weight(1f),
-//            verticalArrangement = Arrangement.Center
-//        ) {
-//            Text(
-//                text = track.trackName,
-//                style = MaterialTheme.typography.bodyLarge,
-//                maxLines = 1,
-//                fontWeight = FontWeight.Medium
-//            )
-//            Spacer(modifier = Modifier.height(2.dp))
-//            Text(
-//                text = "${track.artistName} • ${track.trackTime}",
-//                style = MaterialTheme.typography.bodySmall,
-//                color = MaterialTheme.colorScheme.secondary,
-//                maxLines = 1
-//            )
-//        }
-//        Icon(
-//            painter = painterResource(R.drawable.ic_chevron_right),
-//            contentDescription = null,
-//            tint = MaterialTheme.colorScheme.secondary
-//        )
-//    }
-//}
-
 private fun calculateTotalMinutes(tracks: List<Track>): Int {
     val totalSeconds = tracks.sumOf { track ->
         val parts = track.trackTime.split(":")

@@ -9,6 +9,7 @@ interface TrackRepository {
 
 
     suspend fun deleteTrack(track: Track)
+    suspend fun deleteTrackFromPlaylist(trackId: Long, playlistId: Long)
 
     fun getFavoriteTrack(): Flow<List<Track>>
     fun getTrackById(id: Long): Flow<Track?>

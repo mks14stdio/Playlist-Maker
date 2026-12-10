@@ -69,17 +69,21 @@ fun TrackListItem(track: Track,
                     color = MaterialTheme.colorScheme.secondary,
                     style = MaterialTheme.typography.bodySmall,
                     maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1.0f, fill = false)
                 )
-                Text("●", style = MaterialTheme.typography.bodySmall,
-                    modifier = Modifier.size(13.dp),
-                    textAlign = TextAlign.Center,
-                    color = MaterialTheme.colorScheme.secondary)
-                Text(
-                    text = track.trackTime, color = MaterialTheme.colorScheme.secondary,
-                    style = MaterialTheme.typography.bodySmall,
-                )
-
+                Row {
+                    Text(
+                        "●", style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.size(13.dp),
+                        textAlign = TextAlign.Center,
+                        color = MaterialTheme.colorScheme.secondary
+                    )
+                    Text(
+                        text = track.trackTime, color = MaterialTheme.colorScheme.secondary,
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                }
             }
 
         }
